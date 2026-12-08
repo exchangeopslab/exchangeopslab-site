@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base title="Troubleshoot Unhealthy Exchange OWA Health Sets | ExchangeOpsLab" description="A structured method to troubleshoot OWA, OWA.Proxy and OWA calendar health-set alerts in Exchange Server."><article class="article"><div class="eyebrow">Exchange Managed Availability</div><h1>Troubleshoot unhealthy Exchange OWA health sets</h1><p class="muted">By Asad Ahmed · Published 8 December 2026 · 10-minute read</p><div class="notice"><strong>Do not recycle first and investigate later.</strong> Capture the failing monitor, probe output, transition time and dependencies before restarting application pools or IIS.</div><p>OWA health alerts can be caused by the OWA application pool, proxy path, Active Directory, Information Store, monitoring mailbox, database availability or a transient recovery event. The monitor name identifies the correct diagnostic path.</p><h2>1. Identify the unhealthy monitor</h2><pre><code>{`$Server = 'EXCH-01'
+
+Get-ServerHealth -Identity $Server |
+  Where-Object AlertValue -ne 'Healthy' |
+  Sort-Object HealthSetName,Name |
+  Format-Table HealthSetName,Name,TargetResource,AlertValue,LastTransitionTime -Auto`}</code></pre><p>Record the health set, monitor, target resource and transition time. Compare the time with patching, mitigation changes, certificate changes, IIS resets and application-pool recycles.</p><h2>2. Distinguish OWA from OWA.Proxy</h2><ul><li><strong>OWA:</strong> monitors the end-to-end Outlook on the web service and can depend on Active Directory, Information Store and mailbox database availability.</li><li><strong>OWA.Proxy:</strong> tests the frontend proxy path and commonly points to the OWA application pool, monitoring credentials or domain-controller availability.</li><li><strong>OWACalendar.Proxy:</strong> targets calendar proxy behavior and the <code>MSExchangeOWACalendarAppPool</code>.</li></ul><h2>3. Find the associated probe</h2><pre><code>{`Get-MonitoringItemIdentity -Server $Server -Identity 'OWA.Proxy' |
+  Where-Object ItemType -eq 'Probe' |
+  Select-Object HealthSetName,Name,TargetResource,Identity -Unique`}</code></pre><h2>4. Run the probe manually</h2><pre><code>{`Invoke-MonitoringProbe \
+  -Identity 'OWA.Proxy\\OWAProxyTestProbe' \
+  -Server $Server \
+  -TimeOutSeconds 120 |
+  Format-List ResultType,Error,Exception,FailureContext,ExecutionContext`}</code></pre><p>Use the exact probe identity returned in the environment. Do not assume every OWA alert maps to the same probe.</p><h2>5. Check application pools</h2><pre><code>{`Import-Module WebAdministration
+
+Get-WebAppPoolState -Name 'MSExchangeOWAAppPool'
+Get-WebAppPoolState -Name 'MSExchangeOWACalendarAppPool'`}</code></pre><p>If a pool is stopped, capture relevant IIS and application-event evidence before starting it. If it repeatedly stops, investigate rapid-fail protection, configuration errors, memory pressure and worker-process crashes.</p><h2>6. Validate Exchange and dependency health</h2><pre><code>{`Test-ServiceHealth
+
+Get-MailboxDatabaseCopyStatus * |
+  Format-Table Name,Status,CopyQueueLength,ReplayQueueLength,ContentIndexState -Auto
+
+Get-Service MSExchangeIS,MSExchangeADTopology,W3SVC,WAS |
+  Format-Table Name,Status,StartType -Auto`}</code></pre><p>Also verify domain-controller reachability, DNS resolution, time synchronization and the mailbox database containing the monitoring mailbox.</p><h2>7. Review event and HTTP evidence</h2><ul><li>Application event log for ASP.NET, WAS, W3SVC and Exchange events</li><li>Microsoft Exchange ActiveMonitoring crimson channels</li><li>IIS logs and HTTP proxy logs around the transition time</li><li>Recent configuration changes to web.config, rewrite rules or certificates</li></ul><h2>8. Recycle only the affected component</h2><p>If evidence points to a hung application pool and change policy allows recovery, recycle the specific pool rather than running a broad <code>iisreset</code>. Re-run the same probe and confirm monitor recovery.</p><pre><code>{`Restart-WebAppPool -Name 'MSExchangeOWAAppPool'
+
+Invoke-MonitoringProbe \
+  -Identity 'OWA.Proxy\\OWAProxyTestProbe' \
+  -Server $Server \
+  -TimeOutSeconds 120 |
+  Format-List ResultType,Error,Exception,FailureContext`}</code></pre><h2>9. Validate user impact</h2><ul><li>Sign in to OWA through the user-facing namespace</li><li>Open HTML messages and attachments</li><li>Test calendar and shared mailbox access</li><li>Test each load-balanced backend where possible</li><li>Confirm the monitor returns to Healthy after its normal evaluation cycle</li></ul><h2>Official references</h2><ul><li><a href="https://learn.microsoft.com/en-us/exchange/management/health/troubleshooting-owa-health-set">Microsoft Learn: Troubleshooting OWA Health Set</a></li><li><a href="https://learn.microsoft.com/en-us/exchange/management/health/troubleshooting-owa-proxy-health-set">Microsoft Learn: Troubleshooting OWA.Proxy Health Set</a></li></ul></article></Base>
