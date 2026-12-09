@@ -71,7 +71,7 @@ const sections = [
             <article class="command-card">
               <h3>{command.title}</h3>
               <p class="run"><strong>Run in:</strong> {command.shell}</p>
-              <div class="code-wrap"><button class="copy-btn" type="button" aria-label={`Copy ${command.title} command`}>Copy</button><pre><code>{command.code}</code></pre></div>
+              <div class="code-wrap"><div class="code-toolbar"><span>PowerShell</span><button class="copy-btn" type="button" aria-label={`Copy ${command.title} command`}>Copy</button></div><pre><code>{command.code}</code></pre></div>
             </article>
           ))}
         </div>
@@ -103,13 +103,14 @@ const sections = [
   .command-card { min-width: 0; padding: 1.1rem; border: 1px solid rgba(120,140,170,.3); border-radius: 14px; background: rgba(120,140,170,.06); }
   .command-card h3 { margin-top: 0; font-size: 1.05rem; }
   .run { font-size: .9rem; opacity: .82; }
-  .code-wrap { position: relative; margin-top: .85rem; }
-  .copy-btn { position: absolute; top: .55rem; right: .55rem; z-index: 1; padding: .38rem .65rem; border: 1px solid #52627a; border-radius: 7px; background: #243149; color: #fff; font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; }
+  .code-wrap { margin-top: .85rem; overflow: hidden; border-radius: 10px; background: #101827; }
+  .code-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .45rem .55rem .45rem 1rem; border-bottom: 1px solid #334155; color: #aebbd0; font-size: .76rem; font-weight: 700; }
+  .copy-btn { flex: 0 0 auto; padding: .38rem .7rem; border: 1px solid #52627a; border-radius: 7px; background: #243149; color: #fff; font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; }
   .copy-btn:hover { background: #334563; }
   .copy-btn:focus-visible { outline: 3px solid #70a5ff; outline-offset: 2px; }
   .copy-btn.copied { background: #176b3a; border-color: #2c9b59; }
-  pre { overflow-x: auto; margin: 0; padding-top: 3.2rem; padding: 1rem; border-radius: 10px; background: #101827; color: #e8eef8; white-space: pre-wrap; word-break: break-word; }
-  pre code { color: inherit; }
+  pre { overflow-x: auto; margin: 0; padding: 1rem; border-radius: 0; background: #101827; color: #e8eef8; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+  pre code { color: inherit; white-space: inherit; overflow-wrap: inherit; word-break: inherit; }
   .usage { margin-top: 3rem; }
   @media (max-width: 760px) { .command-grid { grid-template-columns: 1fr; } }
 </style>
