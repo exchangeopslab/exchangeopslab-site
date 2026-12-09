@@ -71,7 +71,7 @@ const sections = [
             <article class="command-card">
               <h3>{command.title}</h3>
               <p class="run"><strong>Run in:</strong> {command.shell}</p>
-              <pre><code>{command.code}</code></pre>
+              <div class="code-wrap"><button class="copy-btn" type="button" aria-label={`Copy ${command.title} command`}>Copy</button><pre><code>{command.code}</code></pre></div>
             </article>
           ))}
         </div>
@@ -103,8 +103,40 @@ const sections = [
   .command-card { min-width: 0; padding: 1.1rem; border: 1px solid rgba(120,140,170,.3); border-radius: 14px; background: rgba(120,140,170,.06); }
   .command-card h3 { margin-top: 0; font-size: 1.05rem; }
   .run { font-size: .9rem; opacity: .82; }
-  pre { overflow-x: auto; margin: .85rem 0 0; padding: 1rem; border-radius: 10px; background: #101827; color: #e8eef8; white-space: pre-wrap; word-break: break-word; }
+  .code-wrap { position: relative; margin-top: .85rem; }
+  .copy-btn { position: absolute; top: .55rem; right: .55rem; z-index: 1; padding: .38rem .65rem; border: 1px solid #52627a; border-radius: 7px; background: #243149; color: #fff; font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; }
+  .copy-btn:hover { background: #334563; }
+  .copy-btn:focus-visible { outline: 3px solid #70a5ff; outline-offset: 2px; }
+  .copy-btn.copied { background: #176b3a; border-color: #2c9b59; }
+  pre { overflow-x: auto; margin: 0; padding-top: 3.2rem; padding: 1rem; border-radius: 10px; background: #101827; color: #e8eef8; white-space: pre-wrap; word-break: break-word; }
   pre code { color: inherit; }
   .usage { margin-top: 3rem; }
   @media (max-width: 760px) { .command-grid { grid-template-columns: 1fr; } }
 </style>
+
+<script>
+  document.querySelectorAll('.copy-btn').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const code = button.parentElement?.querySelector('code')?.textContent?.trim() ?? '';
+      if (!code) return;
+      try {
+        await navigator.clipboard.writeText(code);
+      } catch {
+        const textArea = document.createElement('textarea');
+        textArea.value = code;
+        textArea.style.position = 'fixed';
+        textArea.style.opacity = '0';
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        textArea.remove();
+      }
+      button.textContent = 'Copied!';
+      button.classList.add('copied');
+      window.setTimeout(() => {
+        button.textContent = 'Copy';
+        button.classList.remove('copied');
+      }, 1800);
+    });
+  });
+</script>
