@@ -1,0 +1,168 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const title = 'December 2026 Exchange Server Security Updates: KB5133455 and CVE-2026-142748';
+const description = 'Exchange Server December 2026 update guide covering Exchange SE SU13 KB5133455, the separate .NET Framework fix for CVE-2026-142748, Exchange 2019 applicability, installation order and validation.';
+
+const commands = [
+  {
+    title: 'Inventory Exchange versions',
+    code: 'Get-ExchangeServer | Format-Table Name,Edition,AdminDisplayVersion,ServerRole -Auto'
+  },
+  {
+    title: 'Check whether the .NET security update is installed',
+    code: 'Get-HotFix -Id KB5137289 -ErrorAction SilentlyContinue'
+  },
+  {
+    title: 'Check the installed CLR file version',
+    code: '$Clr = Get-Item "$env:windir\\Microsoft.NET\\Framework64\\v4.0.30319\\clr.dll"\n$NumericVersion = [regex]::Match($Clr.VersionInfo.FileVersion,"\\d+\\.\\d+\\.\\d+\\.\\d+").Value\n[pscustomobject]@{ Server=$env:COMPUTERNAME; CLRVersion=$NumericVersion; MeetsBaseline=([version]$NumericVersion -ge [version]"4.8.4813.0") }'
+  },
+  {
+    title: 'Check Exchange service health',
+    code: 'Test-ServiceHealth'
+  },
+  {
+    title: 'Check Exchange component states',
+    code: 'Get-ServerComponentState $env:COMPUTERNAME | Format-Table Component,State,Requester -Auto'
+  },
+  {
+    title: 'Check DAG database copies',
+    code: 'Get-MailboxDatabaseCopyStatus * | Format-Table Name,Status,CopyQueueLength,ReplayQueueLength,ContentIndexState -Auto'
+  },
+  {
+    title: 'Run DAG replication checks',
+    code: 'Test-ReplicationHealth | Format-Table Server,Check,Result,Error -Auto'
+  }
+];
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: title,
+  description,
+  author: { '@type': 'Person', name: 'Asad Ahmed' },
+  publisher: { '@type': 'Organization', name: 'ExchangeOpsLab' },
+  datePublished: '2026-12-09',
+  dateModified: '2026-12-09',
+  about: ['Exchange Server Subscription Edition','KB5133455','KB5137289','CVE-2026-142748']
+};
+---
+<Base title={`${title} | ExchangeOpsLab`} description={description}>
+<article class="article">
+  <div class="eyebrow">Exchange Security · December 2026</div>
+  <h1>{title}</h1>
+  <p class="muted">By Asad Ahmed · Published 9 December 2026 · Last technically verified 9 December 2026</p>
+  <p class="lead">Microsoft released Exchange Server Subscription Edition RTM SU13, KB5133455, on 8 December 2026. Administrators must also evaluate the separate .NET Framework update KB5137289 because Microsoft says the CVE-2026-142748 fix should be installed on all Exchange servers.</p>
+
+  <div class="notice critical"><strong>Important distinction:</strong> KB5133455 is an Exchange Server SE security update. It is not the fix for CVE-2026-142748. The .NET vulnerability is remediated separately by the applicable Windows/.NET update, including KB5137289 for Windows Server 2019 with .NET Framework 3.5 and 4.8.</div>
+
+  <nav class="toc" aria-label="Article sections">
+    <a href="#released">What Microsoft released</a>
+    <a href="#exchange-se">Exchange SE SU13</a>
+    <a href="#dotnet">CVE-2026-142748</a>
+    <a href="#exchange-2019">Exchange 2019</a>
+    <a href="#order">Installation order</a>
+    <a href="#commands">Verification commands</a>
+    <a href="#validation">Post-update checks</a>
+  </nav>
+
+  <section id="released">
+    <h2>What Microsoft released in December 2026</h2>
+    <div class="comparison">
+      <div class="compare-card">
+        <div class="eyebrow">Exchange update</div>
+        <h3>KB5133455</h3>
+        <p>Exchange Server Subscription Edition RTM SU13. This update fixes multiple Exchange vulnerabilities and replaces the November 2026 Exchange SE update.</p>
+      </div>
+      <div class="compare-card">
+        <div class="eyebrow">.NET update</div>
+        <h3>KB5137289</h3>
+        <p>December 2026 cumulative security update for .NET Framework 3.5 and 4.8 on Windows Server 2019. It addresses CVE-2026-142748.</p>
+      </div>
+      <div class="compare-card">
+        <div class="eyebrow">OWA mitigation</div>
+        <h3>CVE-2026-145693</h3>
+        <p>Exchange SE SU13 does not provide the permanent fix. Microsoft requires the published mitigation until a future Exchange update delivers the permanent correction.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="exchange-se">
+    <h2>Exchange Server SE SU13: KB5133455</h2>
+    <p>KB5133455 applies to Exchange Server Subscription Edition RTM and addresses 13 Exchange vulnerabilities, including remote code execution, elevation of privilege, spoofing, information disclosure and denial-of-service issues.</p>
+    <p>The update also resolves two operational issues: <code>New-AuthServer</code> can fail because of an incorrect hash calculation for <code>federationmetadata.xml</code>, and OAuth authentication can generate an excessive number of LDAP queries.</p>
+    <div class="notice"><strong>Download validation:</strong> The English package is <code>ExchangeSubscriptionEdition-KB5133455-x64-en.exe</code>. Microsoft publishes SHA-256 hash <code>FF1EA9D121210D161A1C514D58B66106CF20498AF522EB0832F82FCEFDE211B6</code>. Verify the package hash before installation.</div>
+  </section>
+
+  <section id="dotnet">
+    <h2>CVE-2026-142748 requires a separate .NET Framework update</h2>
+    <p>CVE-2026-142748 is a critical .NET Framework code-injection vulnerability. Microsoft assigns a CVSS 3.1 score of 9.8. The vulnerability can allow an unauthenticated network attacker to execute code in affected classic ASP.NET applications.</p>
+    <p>For Windows Server 2019 with .NET Framework 3.5 and 4.8, the relevant December update is KB5137289. Microsoft states that this .NET update should be installed on all Exchange servers.</p>
+    <div class="notice warning"><strong>Do not confuse the packages:</strong> Installing Exchange SE SU13 alone does not prove that CVE-2026-142748 is remediated. Verify the appropriate .NET update and the fixed file baseline separately.</div>
+  </section>
+
+  <section id="exchange-2019">
+    <h2>What this means for Exchange Server 2019</h2>
+    <p>The December 2026 Exchange SU described here is published for Exchange Server SE RTM. Do not install the Exchange SE package on an Exchange 2019 server.</p>
+    <p>Exchange 2019 servers still require the applicable Windows Server and .NET security updates. For a Windows Server 2019 system running .NET Framework 4.8, verify KB5137289 and the corrected .NET file level. Exchange Server 2019 is out of standard support, so organizations should separately plan the supported transition to Exchange Server SE.</p>
+  </section>
+
+  <section id="order">
+    <h2>Recommended installation order</h2>
+    <ol class="steps">
+      <li><strong>Inventory first:</strong> establish Exchange edition, build, Windows version, .NET version, DAG health and pending reboots.</li>
+      <li><strong>Confirm the correct packages:</strong> Exchange SE uses KB5133455; Windows Server 2019 with .NET 3.5/4.8 uses KB5137289 for CVE-2026-142748.</li>
+      <li><strong>Patch one DAG member at a time:</strong> move active databases, drain transport and enter documented maintenance mode.</li>
+      <li><strong>Install approved Windows/.NET updates:</strong> restart and validate before continuing.</li>
+      <li><strong>Install the Exchange SU where applicable:</strong> only on the matching Exchange SE RTM build, using an elevated Command Prompt.</li>
+      <li><strong>Restart and verify:</strong> confirm services, components, DAG copies, mail flow, OWA, ECP, EWS, Autodiscover and load-balancer probes.</li>
+      <li><strong>Continue sequentially:</strong> do not update all DAG members together.</li>
+    </ol>
+  </section>
+
+  <section id="commands">
+    <h2>Read-only verification commands</h2>
+    <p>Run the following commands before and after maintenance. Replace sample server names where required.</p>
+    {commands.map((command) => (
+      <div class="command">
+        <div class="command-head"><strong>{command.title}</strong><button class="copy" type="button">Copy</button></div>
+        <pre><code>{command.code}</code></pre>
+      </div>
+    ))}
+  </section>
+
+  <section id="validation">
+    <h2>Post-update validation</h2>
+    <ul>
+      <li>Confirm the applicable KB appears in installed updates.</li>
+      <li>Confirm Exchange services are running and no service remains unexpectedly disabled.</li>
+      <li>Confirm every Exchange component expected to be active is active.</li>
+      <li>Confirm DAG copies are healthy and copy/replay queues return to normal.</li>
+      <li>Test internal and external OWA, ECP, EWS and Autodiscover.</li>
+      <li>Test inbound, outbound and internal mail flow.</li>
+      <li>Run Exchange Health Checker and review additional actions.</li>
+      <li>Retain the pre- and post-update reports as change evidence.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Official Microsoft references</h2>
+    <ul class="sources">
+      <li><a href="https://techcommunity.microsoft.com/blog/exchange/released-december-2026-exchange-server-security-updates/4579442" rel="noopener">Released: December 2026 Exchange Server Security Updates</a></li>
+      <li><a href="https://support.microsoft.com/en-us/servicing/exchange/server/update/2026/5133455" rel="noopener">KB5133455: Exchange Server SE RTM SU13</a></li>
+      <li><a href="https://support.microsoft.com/en-us/servicing/dotnetframework/windows-10/1809/2026/12/december-8-2026-5137289" rel="noopener">KB5137289: .NET Framework 3.5 and 4.8 update</a></li>
+      <li><a href="https://techcommunity.microsoft.com/blog/exchange/addressing-the-exchange-server-december-2026-vulnerability-cve-2026-145693/4579588" rel="noopener">CVE-2026-145693 mitigation guidance</a></li>
+    </ul>
+  </section>
+
+  <div class="notice"><strong>Technical disclaimer:</strong> Validate product build, language, prerequisites, package hashes, Microsoft advisories and organizational change controls before production deployment. This page separates Exchange application updates from Windows and .NET remediation because they are different packages with different applicability.</div>
+</article>
+
+<script type="application/ld+json" set:html={JSON.stringify(schema)}></script>
+<style>
+.article{max-width:1050px}.lead{font-size:1.13rem;line-height:1.75}.notice{margin:1.35rem 0;padding:1rem 1.1rem;border-left:4px solid #4b76d1;border-radius:10px;background:rgba(75,118,209,.08)}.notice.critical{border-color:#d33;background:rgba(211,51,51,.08)}.notice.warning{border-color:#d99016;background:rgba(217,144,22,.09)}.toc{display:flex;flex-wrap:wrap;gap:.55rem;margin:1.5rem 0 2.5rem}.toc a{padding:.55rem .8rem;border:1px solid rgba(120,140,170,.35);border-radius:999px;text-decoration:none;font-weight:700}.article section{margin-top:2.8rem;scroll-margin-top:2rem}.comparison{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}.compare-card{padding:1.1rem;border:1px solid rgba(120,140,170,.28);border-radius:14px;background:rgba(120,140,170,.06)}.compare-card h3{margin:.35rem 0}.steps li{margin:.8rem 0;line-height:1.6}.command{margin:1rem 0;border:1px solid rgba(120,140,170,.28);border-radius:12px;overflow:hidden}.command-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.55rem .7rem .55rem 1rem;background:#1d293d;color:#dce6f5}.copy{flex:0 0 auto;padding:.38rem .7rem;border:1px solid #64748b;border-radius:7px;background:#334155;color:#fff;font-weight:700;cursor:pointer}.copy.copied{background:#176b3a}.command pre{margin:0;padding:1rem;background:#101827;color:#eef4ff;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;overflow-x:auto}.command code{color:inherit;white-space:inherit}.sources li{margin:.65rem 0}@media(max-width:800px){.comparison{grid-template-columns:1fr}}@media(max-width:560px){.article h1{font-size:2rem}.command-head{align-items:flex-start}}
+</style>
+<script is:inline>
+document.querySelectorAll('.copy').forEach(function(button){button.addEventListener('click',async function(){var code=button.closest('.command').querySelector('code').textContent.trim();try{await navigator.clipboard.writeText(code)}catch(error){var area=document.createElement('textarea');area.value=code;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();document.execCommand('copy');area.remove()}button.textContent='Copied!';button.classList.add('copied');setTimeout(function(){button.textContent='Copy';button.classList.remove('copied')},1600)})});
+</script>
+</Base>
