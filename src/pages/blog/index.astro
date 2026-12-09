@@ -1,15 +1,51 @@
 ---
 import Base from '../../layouts/Base.astro';
 ---
-<Base title="Technical Guides | ExchangeOpsLab" description="Practical Exchange Server, Exchange Online, hybrid mail flow, PowerShell and email security guides.">
+<Base title="Technical Guides | ExchangeOpsLab" description="Practical Exchange Server, Exchange Online, Active Directory, Microsoft Entra Connect, hybrid identity, PowerShell and email security guides.">
 <main class="section soft">
   <div class="wrap">
     <div class="section-head">
       <div class="eyebrow">Knowledge library</div>
       <h1>Technical guides</h1>
-      <p>Practical procedures for Exchange Server, Exchange Online, hybrid mail flow, PowerShell and email security.</p>
+      <p>Practical procedures for Exchange Server, Exchange Online, Active Directory, Microsoft Entra Connect, hybrid mail flow, PowerShell and email security.</p>
     </div>
     <div class="grid">
+      <article class="card">
+        <div class="eyebrow">Exchange Online PowerShell</div>
+        <h3>Exchange Online PowerShell connection errors</h3>
+        <p>Install, connect, verify and troubleshoot the ExchangeOnlineManagement module.</p>
+        <a class="arrow" href="/blog/connect-exchange-online-powershell-errors/">Read guide →</a>
+      </article>
+      <article class="card">
+        <div class="eyebrow">Microsoft Entra Connect</div>
+        <h3>Microsoft Entra Connect not syncing</h3>
+        <p>Trace synchronization from the ADSync service through import, synchronization and export.</p>
+        <a class="arrow" href="/blog/entra-connect-not-syncing-troubleshooting/">Read guide →</a>
+      </article>
+      <article class="card">
+        <div class="eyebrow">Active Directory</div>
+        <h3>Find the source of account lockouts</h3>
+        <p>Use Event ID 4740, the PDC Emulator and PowerShell to locate stale credentials.</p>
+        <a class="arrow" href="/blog/active-directory-account-lockout-powershell/">Read guide →</a>
+      </article>
+      <article class="card">
+        <div class="eyebrow">Exchange Mail Flow</div>
+        <h3>Exchange Server mail flow troubleshooting</h3>
+        <p>Investigate queues, message tracking, connectors, DNS and transport evidence.</p>
+        <a class="arrow" href="/blog/exchange-mail-flow-troubleshooting-powershell/">Read guide →</a>
+      </article>
+      <article class="card">
+        <div class="eyebrow">Exchange Server SE</div>
+        <h3>Exchange Server SE upgrade readiness</h3>
+        <p>Validate supportability, AD health, DAG resilience, storage, certificates and recovery.</p>
+        <a class="arrow" href="/blog/exchange-server-se-upgrade-readiness-checklist/">Read guide →</a>
+      </article>
+      <article class="card">
+        <div class="eyebrow">Hybrid Identity</div>
+        <h3>Active Directory user not syncing to Microsoft 365</h3>
+        <p>Check filtering, UPNs, duplicate attributes, object matching and export errors.</p>
+        <a class="arrow" href="/blog/user-not-syncing-to-microsoft-365/">Read guide →</a>
+      </article>
       <article class="card">
         <div class="eyebrow">PowerShell Gallery</div>
         <h3>Exchange and identity command library</h3>
