@@ -1,0 +1,110 @@
+---
+import Base from '../../layouts/Base.astro';
+const published = '9 December 2026';
+const updated = '9 December 2026';
+const exchangeCommands = [
+  { title: 'Check Exchange servers and versions', shell: 'Exchange Management Shell', code: 'Get-ExchangeServer | Format-Table Name,Edition,AdminDisplayVersion,ServerRole -Auto' },
+  { title: 'Check Exchange service health', shell: 'Exchange Management Shell', code: 'Test-ServiceHealth' },
+  { title: 'Check server component states', shell: 'Exchange Management Shell', code: 'Get-ServerComponentState $env:COMPUTERNAME | Format-Table Component,State -Auto' },
+  { title: 'Check transport queues', shell: 'Exchange Management Shell', code: 'Get-Queue | Sort-Object MessageCount -Descending | Format-Table Identity,Status,MessageCount,NextHopDomain -Auto' },
+  { title: 'Check mailbox database copies', shell: 'Exchange Management Shell', code: 'Get-MailboxDatabaseCopyStatus * | Format-Table Name,Status,CopyQueueLength,ReplayQueueLength,ContentIndexState -Auto' },
+  { title: 'Run DAG replication health checks', shell: 'Exchange Management Shell', code: 'Test-ReplicationHealth | Format-Table Server,Check,Result,Error -Auto' },
+  { title: 'Find a mailbox', shell: 'Exchange Management Shell', code: 'Get-Mailbox -Identity "user@contoso.com" | Format-List DisplayName,PrimarySmtpAddress,Database,RecipientTypeDetails' },
+  { title: 'View mailbox permissions', shell: 'Exchange Management Shell', code: 'Get-MailboxPermission -Identity "user@contoso.com" | Where-Object {$_.IsInherited -eq $false} | Format-Table User,AccessRights,Deny -Auto' }
+];
+const exchangeOnlineCommands = [
+  { title: 'Install the Exchange Online module', shell: 'PowerShell as Administrator', code: 'Install-Module ExchangeOnlineManagement -Scope CurrentUser' },
+  { title: 'Connect to Exchange Online', shell: 'PowerShell', code: 'Connect-ExchangeOnline -UserPrincipalName admin@contoso.com' },
+  { title: 'Check mailbox details', shell: 'Exchange Online PowerShell', code: 'Get-EXOMailbox -Identity "user@contoso.com" -PropertySets All | Format-List DisplayName,PrimarySmtpAddress,RecipientTypeDetails' },
+  { title: 'Check mailbox statistics', shell: 'Exchange Online PowerShell', code: 'Get-EXOMailboxStatistics -Identity "user@contoso.com" | Format-List DisplayName,TotalItemSize,ItemCount,LastLogonTime' },
+  { title: 'View Full Access permissions', shell: 'Exchange Online PowerShell', code: 'Get-EXOMailboxPermission -Identity "shared@contoso.com" | Where-Object {$_.IsInherited -eq $false} | Format-Table User,AccessRights,Deny -Auto' },
+  { title: 'View Send As permissions', shell: 'Exchange Online PowerShell', code: 'Get-RecipientPermission -Identity "shared@contoso.com" | Format-Table Trustee,AccessRights -Auto' },
+  { title: 'Run a message trace', shell: 'Exchange Online PowerShell', code: 'Get-MessageTraceV2 -SenderAddress "sender@contoso.com" -RecipientAddress "recipient@contoso.com" -StartDate (Get-Date).AddDays(-2) -EndDate (Get-Date)' },
+  { title: 'Disconnect the session', shell: 'Exchange Online PowerShell', code: 'Disconnect-ExchangeOnline -Confirm:$false' }
+];
+const adCommands = [
+  { title: 'Import the Active Directory module', shell: 'PowerShell on a management server or domain controller', code: 'Import-Module ActiveDirectory' },
+  { title: 'Find a user', shell: 'Active Directory PowerShell', code: 'Get-ADUser -Identity "samaccountname" -Properties DisplayName,Enabled,LockedOut,LastLogonDate,PasswordLastSet | Format-List' },
+  { title: 'Find a user by email address', shell: 'Active Directory PowerShell', code: 'Get-ADUser -Filter "mail -eq \'user@contoso.com\'" -Properties mail,DisplayName,Enabled' },
+  { title: 'Check account lockout status', shell: 'Active Directory PowerShell', code: 'Get-ADUser -Identity "samaccountname" -Properties LockedOut,BadPwdCount,LastBadPasswordAttempt | Format-List' },
+  { title: 'View group membership', shell: 'Active Directory PowerShell', code: 'Get-ADPrincipalGroupMembership -Identity "samaccountname" | Sort-Object Name | Format-Table Name,GroupScope,GroupCategory -Auto' },
+  { title: 'List group members', shell: 'Active Directory PowerShell', code: 'Get-ADGroupMember -Identity "Group Name" -Recursive | Select-Object Name,SamAccountName,ObjectClass' },
+  { title: 'Check domain controllers', shell: 'Active Directory PowerShell', code: 'Get-ADDomainController -Filter * | Format-Table HostName,Site,IPv4Address,OperatingSystem,IsGlobalCatalog -Auto' },
+  { title: 'Check AD replication', shell: 'Elevated Command Prompt or PowerShell', code: 'repadmin /replsummary' }
+];
+const adConnectCommands = [
+  { title: 'Load the Microsoft Entra Connect module', shell: 'PowerShell on the Entra Connect server', code: 'Import-Module ADSync' },
+  { title: 'Check the synchronization scheduler', shell: 'PowerShell on the Entra Connect server', code: 'Get-ADSyncScheduler | Format-List SyncCycleEnabled,StagingModeEnabled,NextSyncCyclePolicyType,NextSyncCycleStartTimeInUTC' },
+  { title: 'Start a delta synchronization', shell: 'PowerShell on the Entra Connect server', code: 'Start-ADSyncSyncCycle -PolicyType Delta' },
+  { title: 'Start a full synchronization', shell: 'PowerShell on the Entra Connect server', code: 'Start-ADSyncSyncCycle -PolicyType Initial' },
+  { title: 'View configured connectors', shell: 'PowerShell on the Entra Connect server', code: 'Get-ADSyncConnector | Format-Table Name,ConnectorTypeName,ConnectivityParameters -Auto' },
+  { title: 'Check recent scheduler-related events', shell: 'PowerShell on the Entra Connect server', code: 'Get-WinEvent -FilterHashtable @{LogName="Application"; ProviderName="Directory Synchronization"; StartTime=(Get-Date).AddHours(-24)} -ErrorAction SilentlyContinue | Select-Object TimeCreated,Id,LevelDisplayName,Message' },
+  { title: 'Open Synchronization Service Manager', shell: 'Run on the Entra Connect server', code: 'C:\\Program Files\\Microsoft Azure AD Sync\\UIShell\\miisclient.exe' },
+  { title: 'Check the ADSync service', shell: 'PowerShell on the Entra Connect server', code: 'Get-Service ADSync | Format-Table Name,Status,StartType -Auto' }
+];
+const sections = [
+  { id: 'exchange-server', label: 'Exchange Server', intro: 'On-premises Exchange health, mailboxes, transport queues, databases and DAG operations.', commands: exchangeCommands },
+  { id: 'exchange-online', label: 'Exchange Online', intro: 'Microsoft 365 mailbox administration, permissions, statistics and message tracing.', commands: exchangeOnlineCommands },
+  { id: 'active-directory', label: 'Active Directory', intro: 'User, group, domain-controller and replication checks for Windows Server Active Directory.', commands: adCommands },
+  { id: 'entra-connect', label: 'Microsoft Entra Connect', intro: 'Synchronization scheduler, connectors, delta sync, full sync and service checks. Formerly Azure AD Connect.', commands: adConnectCommands }
+];
+---
+<Base title="PowerShell Command Gallery: Exchange, Exchange Online, Active Directory and Entra Connect | ExchangeOpsLab" description="Copy-ready PowerShell commands for Exchange Server, Exchange Online, Active Directory and Microsoft Entra Connect administration.">
+  <article class="article gallery">
+    <div class="eyebrow">PowerShell Command Gallery</div>
+    <h1>Exchange, Exchange Online, Active Directory and Entra Connect PowerShell</h1>
+    <p class="muted">By Asad Ahmed · Published {published} · Updated {updated} · Reference guide</p>
+    <p class="lead">A practical command library for messaging and identity administrators. Each example identifies where it should be run and uses placeholder domains and identities that must be replaced before use.</p>
+
+    <div class="notice"><strong>Safety notes:</strong> Start with read-only commands. Test changes in a non-production environment where possible, confirm the target object, and export the existing configuration before using commands that modify or remove data. Some commands require elevated permissions and the relevant Microsoft module.</div>
+
+    <nav class="jump" aria-label="Command gallery sections">
+      {sections.map((section) => <a href={`#${section.id}`}>{section.label}</a>)}
+    </nav>
+
+    {sections.map((section) => (
+      <section id={section.id} class="command-section">
+        <h2>{section.label}</h2>
+        <p>{section.intro}</p>
+        <div class="command-grid">
+          {section.commands.map((command) => (
+            <article class="command-card">
+              <h3>{command.title}</h3>
+              <p class="run"><strong>Run in:</strong> {command.shell}</p>
+              <pre><code>{command.code}</code></pre>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section class="usage">
+      <h2>Before running a command</h2>
+      <ol>
+        <li>Replace sample values such as <code>contoso.com</code>, mailbox addresses, group names and user identities.</li>
+        <li>Confirm whether the task belongs to on-premises Exchange, Exchange Online, Active Directory or the Entra Connect server.</li>
+        <li>Run the read-only verification command first and review the returned object.</li>
+        <li>For production changes, record the existing configuration and prepare a rollback command.</li>
+        <li>Use an account with only the permissions required for the task.</li>
+      </ol>
+    </section>
+
+    <div class="notice"><strong>Technical disclaimer:</strong> Commands are provided as administrator references. Output and supported parameters can vary by Exchange build, module version, Windows Server version and Microsoft 365 service changes. Validate commands against current Microsoft documentation before production use.</div>
+  </article>
+</Base>
+
+<style>
+  .gallery { max-width: 1120px; }
+  .lead { font-size: 1.12rem; line-height: 1.75; }
+  .jump { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1.5rem 0 2.25rem; }
+  .jump a { display: inline-block; padding: .65rem .9rem; border: 1px solid rgba(120,140,170,.35); border-radius: 999px; text-decoration: none; font-weight: 700; }
+  .command-section { scroll-margin-top: 2rem; margin-top: 3rem; }
+  .command-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; margin-top: 1.25rem; }
+  .command-card { min-width: 0; padding: 1.1rem; border: 1px solid rgba(120,140,170,.3); border-radius: 14px; background: rgba(120,140,170,.06); }
+  .command-card h3 { margin-top: 0; font-size: 1.05rem; }
+  .run { font-size: .9rem; opacity: .82; }
+  pre { overflow-x: auto; margin: .85rem 0 0; padding: 1rem; border-radius: 10px; background: #101827; color: #e8eef8; white-space: pre-wrap; word-break: break-word; }
+  pre code { color: inherit; }
+  .usage { margin-top: 3rem; }
+  @media (max-width: 760px) { .command-grid { grid-template-columns: 1fr; } }
+</style>
