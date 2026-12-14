@@ -1,0 +1,172 @@
+---
+import Base from '../../layouts/Base.astro';
+const title = 'Exchange Server Subscription Edition CU1: Upgrade Guide and Important Changes';
+const description = 'Exchange Server SE CU1 (KB5086984) upgrade guide covering the new product key, prerequisites, TLS 1.3 SMTP support, DAG preparation, installation and post-upgrade checks.';
+---
+<Base title={title} description={description}>
+  <main class="section">
+    <article class="wrap article-wrap">
+      <p class="eyebrow">Exchange Server Subscription Edition</p>
+      <h1>Exchange Server Subscription Edition CU1: upgrade guide and important changes</h1>
+      <p class="lead">Microsoft released Cumulative Update 1 for Exchange Server Subscription Edition on 10 December 2026. Exchange SE CU1, published as KB5086984, is more than a routine rollup: it changes licensing, modernizes prerequisites, extends TLS 1.3 support to SMTP, and fixes several operational issues that matter to Exchange administrators.</p>
+
+      <div class="quick-grid">
+        <div><strong>Update</strong><span>Exchange SE CU1 / KB5086984</span></div>
+        <div><strong>Key action</strong><span>Obtain the new Exchange SE product key</span></div>
+        <div><strong>After CU1</strong><span>Install the latest CU1 Security Update</span></div>
+      </div>
+
+      <nav class="toc" aria-label="Article contents">
+        <strong>In this guide</strong>
+        <a href="#important-changes">Important changes</a>
+        <a href="#before-upgrading">Pre-upgrade checks</a>
+        <a href="#ad-preparation">Active Directory preparation</a>
+        <a href="#install-cu1">CU1 installation</a>
+        <a href="#post-upgrade">Post-upgrade validation</a>
+        <a href="#faq">Frequently asked questions</a>
+      </nav>
+
+      <aside class="notice critical"><strong>Security update required:</strong> CU1 does not make a server fully current by itself. After installing Exchange SE CU1, install the latest Security Update that applies to the CU1 build.</aside>
+
+      <h2>Exchange SE CU1 at a glance</h2>
+      <div class="table-scroll"><table><tbody>
+        <tr><th>Product</th><td>Microsoft Exchange Server Subscription Edition</td></tr>
+        <tr><th>Release</th><td>Cumulative Update 1</td></tr>
+        <tr><th>KB</th><td>KB5086984</td></tr>
+        <tr><th>Release date</th><td>10 December 2026</td></tr>
+        <tr><th>ISO</th><td><code>ExchangeServerSE-x64-cu1.iso</code></td></tr>
+        <tr><th>SHA-256</th><td><code>5249893382E3118F428424AF10AD6393CEF43C0488583C0F795A60AD2CB22B13</code></td></tr>
+      </tbody></table></div>
+
+      <h2 id="important-changes">Important changes in Exchange SE CU1</h2>
+      <h3>New Exchange SE product key</h3>
+      <p>Exchange SE RTM accepted Exchange Server 2019 Standard and Enterprise product keys to simplify in-place upgrades. Starting with CU1, an Exchange SE-specific product key is required for upgrades and new installations. Microsoft warns that a server can enter trial mode with reduced functionality if the appropriate new key is not entered.</p>
+
+      <h3>Prerequisite modernization</h3>
+      <ul><li>Visual C++ v14 Redistributable is required.</li><li>Unified Communications Managed API 4.0 is no longer required.</li><li>Remove older Visual C++ Redistributables only when no other application depends on them.</li></ul>
+
+      <h3>TLS 1.3 for SMTP</h3>
+      <p>Exchange SE CU1 extends TLS 1.3 support to SMTP on Windows Server 2022 and later. Review existing TLS configuration and application compatibility before production deployment.</p>
+
+      <h2>Notable fixes</h2>
+      <ul>
+        <li>eDiscovery word-breaker and inconsistent search-result issues.</li>
+        <li>Azure RMS-protected IRM message decryption.</li>
+        <li>Missing event logging providers on Exchange Server 2019 on Windows Server 2022.</li>
+        <li>Manage-MetaCacheDatabase.ps1 failures.</li>
+        <li>Back-end PowerShell virtual-directory creation.</li>
+        <li>Outlook email forwarding failures after multiple attempts.</li>
+        <li>Incomplete ASP.NET machine-key rotation across application pools.</li>
+        <li>Authentication policy resets when Set-User is run.</li>
+        <li>Get-CalendarDiagnosticAnalysis NullReferenceException errors.</li>
+        <li>Journal decryption of AIP-encrypted attachments.</li>
+        <li>POP/IMAP certificate configuration being overwritten during upgrade.</li>
+        <li>PrepareSchema replication failure on a Windows Server 2025 schema master.</li>
+      </ul>
+
+      <h2 id="before-upgrading">Exchange SE CU1 pre-upgrade checklist</h2>
+      <ol>
+        <li>Review KB5086984, CU1 release notes, prerequisites and known issues.</li>
+        <li>Confirm the installed Exchange build and supported upgrade path.</li>
+        <li>Obtain the Exchange SE CU1 product key before the maintenance window.</li>
+        <li>Confirm required Windows and Visual C++ prerequisites.</li>
+        <li>For DAG members, verify healthy copies and adequate capacity on remaining members.</li>
+        <li>Record Exchange, DAG, mail-flow, IIS and certificate health before the change.</li>
+        <li>Check for pending restarts before starting Exchange Setup.</li>
+      </ol>
+
+      <h3>Record Exchange build</h3>
+      <pre><code>Get-ExchangeServer |
+    Format-Table Name, Edition, AdminDisplayVersion -Auto</code></pre>
+
+      <h3>Check DAG health</h3>
+      <pre><code>Get-DatabaseAvailabilityGroup -Status |
+    Format-List Name, PrimaryActiveManager, Servers
+
+Get-MailboxDatabaseCopyStatus * |
+    Format-Table Name, Status, CopyQueueLength, ReplayQueueLength, ContentIndexState -Auto</code></pre>
+
+      <h3>Check Exchange services and health</h3>
+      <pre><code>Test-ServiceHealth
+
+Get-ServerHealth $env:COMPUTERNAME |
+    Where-Object -Property AlertValue -NE 'Healthy' |
+    Format-Table HealthSetName, Name, AlertValue -Auto</code></pre>
+
+      <h3>Record certificates</h3>
+      <pre><code>Get-ExchangeCertificate |
+    Format-Table Thumbprint, Subject, Services, NotAfter -Auto
+
+Get-PopSettings | Format-List X509CertificateName, SSLBindings
+Get-ImapSettings | Format-List X509CertificateName, SSLBindings</code></pre>
+
+      <h2 id="ad-preparation">Active Directory preparation for Exchange SE CU1</h2>
+      <p>Follow the CU1 release notes to determine the required preparation for the environment. Use an elevated command prompt with the required permissions and allow Active Directory replication to complete before upgrading Exchange servers.</p>
+      <pre><code>Setup.exe /PrepareSchema /IAcceptExchangeServerLicenseTerms_DiagnosticDataOFF
+Setup.exe /PrepareAD /IAcceptExchangeServerLicenseTerms_DiagnosticDataOFF
+Setup.exe /PrepareAllDomains /IAcceptExchangeServerLicenseTerms_DiagnosticDataOFF
+
+repadmin /replsummary
+repadmin /showrepl</code></pre>
+
+      <h2 id="install-cu1">How to install Exchange SE CU1</h2>
+      <p>Mount the verified Exchange SE CU1 ISO and run the upgrade from an elevated command prompt.</p>
+      <pre><code>Setup.exe /Mode:Upgrade /IAcceptExchangeServerLicenseTerms_DiagnosticDataOFF</code></pre>
+      <p>For a DAG, upgrade one member at a time using the organization's established maintenance procedure. Do not move to the next member until the upgraded server has passed post-upgrade validation.</p>
+
+      <h2 id="post-upgrade">Exchange SE CU1 post-upgrade validation</h2>
+      <pre><code>Get-ExchangeServer |
+    Format-Table Name, Edition, AdminDisplayVersion -Auto
+
+Test-ServiceHealth
+
+Get-MailboxDatabaseCopyStatus * |
+    Format-Table Name, Status, CopyQueueLength, ReplayQueueLength, ContentIndexState -Auto
+
+Get-ServerHealth $env:COMPUTERNAME |
+    Where-Object -Property AlertValue -NE 'Healthy' |
+    Sort-Object HealthSetName, Name |
+    Format-Table HealthSetName, Name, AlertValue -Auto</code></pre>
+
+      <p>Validate internal and external mail flow, Outlook, OWA, ECP, ActiveSync, EWS, MAPI/HTTP, SMTP relay, IIS application pools, Exchange services, certificates, DAG replication and monitoring. Compare any unhealthy Managed Availability probes with the pre-upgrade baseline before attributing them to CU1.</p>
+
+      <h2>Install the latest CU1 Security Update</h2>
+      <p>CU1 incorporates Exchange security changes through October 2026. Microsoft instructs administrators to install the latest Security Update applicable to Exchange SE CU1 after the cumulative update. Verify the current SU at deployment time.</p>
+
+      <h2>Download and verify the ISO</h2>
+      <p>Download the CU only from Microsoft's official download link referenced by KB5086984. Verify the ISO before installation:</p>
+      <pre><code>Get-FileHash .\ExchangeServerSE-x64-cu1.iso -Algorithm SHA256</code></pre>
+      <p>Expected SHA-256:</p>
+      <pre><code>5249893382E3118F428424AF10AD6393CEF43C0488583C0F795A60AD2CB22B13</code></pre>
+
+
+      <h2 id="faq">Exchange SE CU1 frequently asked questions</h2>
+      <h3>What is the KB number for Exchange Server SE CU1?</h3>
+      <p>Exchange Server Subscription Edition Cumulative Update 1 is KB5086984 and was released on 10 December 2026.</p>
+
+      <h3>Does Exchange SE CU1 require a new product key?</h3>
+      <p>Yes. Starting with CU1, Exchange SE requires an Exchange SE-specific product key for applicable upgrades and new installations. A server still using an Exchange 2019 key can enter trial mode with reduced functionality if the new key is not applied.</p>
+
+      <h3>Does CU1 include the latest Exchange Security Update?</h3>
+      <p>No. CU1 includes Exchange security changes released through October 2026. After the CU upgrade, install the latest Security Update specifically applicable to Exchange SE CU1.</p>
+
+      <h3>Does Exchange SE CU1 support TLS 1.3 for SMTP?</h3>
+      <p>Yes. CU1 adds TLS 1.3 support for SMTP on Windows Server 2022 and later. Validate connectors, gateways, applications, load balancers and monitoring before relying on TLS 1.3 in production.</p>
+
+      <h3>Can CU1 be installed on all DAG members at once?</h3>
+      <p>No. Use the established DAG maintenance process and upgrade one member at a time. Return each server to a validated state before moving to the next DAG member.</p>
+
+      <h2>Microsoft references</h2>
+      <ul>
+        <li><a href="https://techcommunity.microsoft.com/blog/exchange/released-exchange-subscription-edition-se-cumulative-update-1/4581076" rel="noopener">Exchange Team Blog: Exchange Subscription Edition CU1 released</a></li>
+        <li><a href="https://support.microsoft.com/en-gb/servicing/exchange/server/update/2026/5086984" rel="noopener">Microsoft Support: KB5086984</a></li>
+      </ul>
+
+      <aside class="notice"><strong>Change-control guidance:</strong> Treat every CU as a full Exchange upgrade. Test in a representative environment, retain recovery evidence, upgrade one DAG member at a time, and distinguish pre-existing health alerts from issues introduced by the change.</aside>
+    </article>
+  </main>
+</Base>
+
+<style>
+.article-wrap{max-width:920px}.article-wrap h1{max-width:900px}.lead{font-size:1.12rem;line-height:1.75}.article-wrap h2{margin-top:2.25rem}.article-wrap h3{margin-top:1.5rem}.article-wrap p,.article-wrap li{line-height:1.75}.article-wrap pre{overflow:auto;padding:18px;border-radius:12px;background:#0f172a;color:#e2e8f0}.article-wrap code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}.table-scroll{overflow-x:auto;margin:1rem 0}.article-wrap table{width:100%;border-collapse:collapse;min-width:620px}.article-wrap th,.article-wrap td{text-align:left;padding:12px;border:1px solid #dbe4f0;vertical-align:top}.article-wrap th{width:30%;background:#f8fafc}.notice{margin:24px 0;padding:18px;border-left:4px solid #2563eb;background:#eff6ff;border-radius:8px}.notice.critical{border-left-color:#dc2626;background:#fef2f2}.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0}.quick-grid div{padding:16px;border:1px solid #dbe4f0;border-radius:12px;background:#f8fafc}.quick-grid strong,.quick-grid span{display:block}.quick-grid span{margin-top:5px;color:#475569}.toc{display:flex;flex-wrap:wrap;gap:10px 16px;margin:26px 0;padding:18px;border:1px solid #dbe4f0;border-radius:12px;background:#fff}.toc strong{width:100%}.toc a{font-weight:700}@media(max-width:700px){.quick-grid{grid-template-columns:1fr}}@media(max-width:640px){.article-wrap pre{font-size:.82rem}}
+</style>
