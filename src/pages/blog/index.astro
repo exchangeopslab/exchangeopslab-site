@@ -1,100 +1,208 @@
 ---
 import Base from '../../layouts/Base.astro';
+
+const guides = [
+  {
+    group: 'exchange',
+    category: 'Exchange Server SE',
+    pill: 'pill--exchange',
+    title: 'Exchange Server Subscription Edition CU1 upgrade guide',
+    desc: 'Review KB5086984, the new Exchange SE product key, updated prerequisites, TLS 1.3 for SMTP, DAG preparation, installation and post-upgrade validation.',
+    href: '/blog/exchange-server-se-cu1-upgrade-guide/'
+  },
+  {
+    group: 'security',
+    category: 'Exchange Security',
+    pill: 'pill--security',
+    title: 'December 2026 Exchange Server security updates',
+    desc: 'Review Exchange SE SU13 KB5133455, the separate KB5137289 .NET remediation for CVE-2026-142748, Exchange 2019 applicability and validation guidance.',
+    href: '/blog/exchange-december-2026-security-updates/'
+  },
+  {
+    group: 'exo-ad',
+    category: 'Exchange Online PowerShell',
+    pill: 'pill--exo',
+    title: 'Exchange Online PowerShell connection errors',
+    desc: 'Install, connect, verify and troubleshoot the ExchangeOnlineManagement module.',
+    href: '/blog/connect-exchange-online-powershell-errors/'
+  },
+  {
+    group: 'hybrid',
+    category: 'Microsoft Entra Connect',
+    pill: 'pill--identity',
+    title: 'Microsoft Entra Connect not syncing',
+    desc: 'Trace synchronization from the ADSync service through import, synchronization and export.',
+    href: '/blog/entra-connect-not-syncing-troubleshooting/'
+  },
+  {
+    group: 'exo-ad',
+    category: 'Active Directory',
+    pill: 'pill--ad',
+    title: 'Find the source of account lockouts',
+    desc: 'Use Event ID 4740, the PDC Emulator and PowerShell to locate stale credentials.',
+    href: '/blog/active-directory-account-lockout-powershell/'
+  },
+  {
+    group: 'exchange',
+    category: 'Exchange Mail Flow',
+    pill: 'pill--exchange',
+    title: 'Exchange Server mail flow troubleshooting',
+    desc: 'Investigate queues, message tracking, connectors, DNS and transport evidence.',
+    href: '/blog/exchange-mail-flow-troubleshooting-powershell/'
+  },
+  {
+    group: 'exchange',
+    category: 'Exchange Server SE',
+    pill: 'pill--exchange',
+    title: 'Exchange Server SE upgrade readiness',
+    desc: 'Validate supportability, AD health, DAG resilience, storage, certificates and recovery.',
+    href: '/blog/exchange-server-se-upgrade-readiness-checklist/'
+  },
+  {
+    group: 'hybrid',
+    category: 'Hybrid Identity',
+    pill: 'pill--identity',
+    title: 'Active Directory user not syncing to Microsoft 365',
+    desc: 'Check filtering, UPNs, duplicate attributes, object matching and export errors.',
+    href: '/blog/user-not-syncing-to-microsoft-365/'
+  },
+  {
+    group: 'powershell',
+    category: 'PowerShell Gallery',
+    pill: 'pill--powershell',
+    title: 'Exchange and identity command library',
+    desc: 'Copy-ready commands for Exchange Server, Exchange Online, Active Directory and Microsoft Entra Connect.',
+    href: '/powershell/',
+    cta: 'Open gallery →',
+    featuredDark: true
+  },
+  {
+    group: 'security',
+    category: 'Exchange Security',
+    pill: 'pill--security',
+    title: 'CVE-2026-145693: Verify the Exchange OWA mitigation',
+    desc: 'Validate M2.1.0, EEMS, IIS, OWA functionality and rollback readiness.',
+    href: '/blog/exchange-owa-emergency-mitigation/'
+  },
+  {
+    group: 'exchange',
+    category: 'Certificates',
+    pill: 'pill--ops',
+    title: 'Exchange Server certificate renewal checklist',
+    desc: 'Cover IIS, SMTP, hybrid mail flow, load balancers and validation.',
+    href: '/blog/exchange-certificate-renewal-checklist/'
+  },
+  {
+    group: 'exchange',
+    category: 'High Availability',
+    pill: 'pill--ops',
+    title: 'Verify Exchange DAG health before patching',
+    desc: 'Prove replication, quorum and activation capacity before maintenance.',
+    href: '/blog/exchange-dag-health-before-patching/'
+  },
+  {
+    group: 'hybrid',
+    category: 'Exchange Online',
+    pill: 'pill--exo',
+    title: 'HVE vs Microsoft 365 SMTP relay',
+    desc: 'Choose the correct application and device sending method.',
+    href: '/blog/hve-vs-microsoft-365-smtp-relay/'
+  },
+  {
+    group: 'exchange',
+    category: 'Managed Availability',
+    pill: 'pill--ops',
+    title: 'Troubleshoot unhealthy OWA health sets',
+    desc: 'Trace monitors to probes, dependencies, application pools and evidence.',
+    href: '/blog/troubleshoot-unhealthy-owa-health-sets/'
+  }
+];
+
+const filters = [
+  { id: 'all', label: 'All resources', count: guides.length },
+  { id: 'exchange', label: 'Exchange Server', count: guides.filter((g) => g.group === 'exchange').length },
+  { id: 'security', label: 'Security', count: guides.filter((g) => g.group === 'security').length },
+  { id: 'hybrid', label: 'Hybrid & Identity', count: guides.filter((g) => g.group === 'hybrid').length },
+  { id: 'exo-ad', label: 'EXO & AD', count: guides.filter((g) => g.group === 'exo-ad').length },
+  { id: 'powershell', label: 'PowerShell', count: guides.filter((g) => g.group === 'powershell').length }
+];
 ---
-<Base title="Technical Guides | ExchangeOpsLab" description="Practical Exchange Server, Exchange Online, Active Directory, Microsoft Entra Connect, hybrid identity, PowerShell and email security guides.">
-<main class="section soft">
- <div class="wrap">
- <div class="section-head">
- <div class="eyebrow">Knowledge library</div>
- <h1>Technical guides</h1>
- <p>Practical procedures for Exchange Server, Exchange Online, Active Directory, Microsoft Entra Connect, hybrid mail flow, PowerShell and email security.</p>
- </div>
- <div class="grid">
- <article class="card">
- <div class="eyebrow">Exchange Server SE</div>
- <h3>Exchange Server Subscription Edition CU1 upgrade guide</h3>
- <p>Review KB5086984, the new Exchange SE product key, updated prerequisites, TLS 1.3 for SMTP, DAG preparation, installation and post-upgrade validation.</p>
- <a class="arrow" href="/blog/exchange-server-se-cu1-upgrade-guide/">Read guide →</a>
- </article>
- <article class="card">
- <div class="eyebrow">Exchange Security</div>
- <h3>December 2026 Exchange Server security updates</h3>
- <p>Review Exchange SE SU13 KB5133455, the separate KB5137289 .NET remediation for CVE-2026-142748, Exchange 2019 applicability and validation guidance.</p>
- <a class="arrow" href="/blog/exchange-december-2026-security-updates/">Read guide →</a>
- </article>
- <article class="card">
- <div class="eyebrow">Exchange Online PowerShell</div>
- <h3>Exchange Online PowerShell connection errors</h3>
- <p>Install, connect, verify and troubleshoot the ExchangeOnlineManagement module.</p>
- <a class="arrow" href="/blog/connect-exchange-online-powershell-errors/">Read guide →</a>
- </article>
- <article class="card">
- <div class="eyebrow">Microsoft Entra Connect</div>
- <h3>Microsoft Entra Connect not syncing</h3>
- <p>Trace synchronization from the ADSync service through import, synchronization and export.</p>
- <a class="arrow" href="/blog/entra-connect-not-syncing-troubleshooting/">Read guide →</a>
- </article>
- <article class="card">
- <div class="eyebrow">Active Directory</div>
- <h3>Find the source of account lockouts</h3>
- <p>Use Event ID 4740, the PDC Emulator and PowerShell to locate stale credentials.</p>
- <a class="arrow" href="/blog/active-directory-account-lockout-powershell/">Read guide →</a>
- </article>
- <article class="card">
- <div class="eyebrow">Exchange Mail Flow</div>
- <h3>Exchange Server mail flow troubleshooting</h3>
- <p>Investigate queues, message tracking, connectors, DNS and transport evidence.</p>
- <a class="arrow" href="/blog/exchange-mail-flow-troubleshooting-powershell/">Read guide →</a>
- </article>
- <article class="card">
- <div class="eyebrow">Exchange Server SE</div>
- <h3>Exchange Server SE upgrade readiness</h3>
- <p>Validate supportability, AD health, DAG resilience, storage, certificates and recovery.</p>
- <a class="arrow" href="/blog/exchange-server-se-upgrade-readiness-checklist/">Read guide →</a>
- </article>
- <article class="card">
- <div class="eyebrow">Hybrid Identity</div>
- <h3>Active Directory user not syncing to Microsoft 365</h3>
- <p>Check filtering, UPNs, duplicate attributes, object matching and export errors.</p>
- <a class="arrow" href="/blog/user-not-syncing-to-microsoft-365/">Read guide →</a>
- </article>
- <article class="card">
- <div class="eyebrow">PowerShell Gallery</div>
- <h3>Exchange and identity command library</h3>
- <p>Copy-ready commands for Exchange Server, Exchange Online, Active Directory and Microsoft Entra Connect.</p>
- <a class="arrow" href="/powershell/">Open gallery →</a>
- </article>
- <article class="card">
- <div class="eyebrow">Exchange Security</div>
- <h3>CVE-2026-145693: Verify the Exchange OWA mitigation</h3>
- <p>Validate M2.1.0, EEMS, IIS, OWA functionality and rollback readiness.</p>
- <a class="arrow" href="/blog/exchange-owa-emergency-mitigation/">Read guide →</a>
- </article>
- <article class="card">
- <div class="eyebrow">Certificates</div>
- <h3>Exchange Server certificate renewal checklist</h3>
- <p>Cover IIS, SMTP, hybrid mail flow, load balancers and validation.</p>
- <a class="arrow" href="/blog/exchange-certificate-renewal-checklist/">Read guide →</a>
- </article>
- <article class="card">
- <div class="eyebrow">High Availability</div>
- <h3>Verify Exchange DAG health before patching</h3>
- <p>Prove replication, quorum and activation capacity before maintenance.</p>
- <a class="arrow" href="/blog/exchange-dag-health-before-patching/">Read guide →</a>
- </article>
- <article class="card">
- <div class="eyebrow">Exchange Online</div>
- <h3>HVE vs Microsoft 365 SMTP relay</h3>
- <p>Choose the correct application and device sending method.</p>
- <a class="arrow" href="/blog/hve-vs-microsoft-365-smtp-relay/">Read guide →</a>
- </article>
- <article class="card">
- <div class="eyebrow">Managed Availability</div>
- <h3>Troubleshoot unhealthy OWA health sets</h3>
- <p>Trace monitors to probes, dependencies, application pools and evidence.</p>
- <a class="arrow" href="/blog/troubleshoot-unhealthy-owa-health-sets/">Read guide →</a>
- </article>
- </div>
- </div>
-</main>
+<Base
+  title="Technical Guides | ExchangeOpsLab"
+  description="Practical Exchange Server, Exchange Online, Active Directory, Microsoft Entra Connect, hybrid identity, PowerShell and email security guides."
+>
+  <main class="section soft">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Knowledge library · 13 guides + command gallery</div>
+        <h1>Technical guides</h1>
+        <p>Practical procedures for Exchange Server, Exchange Online, Active Directory, Microsoft Entra Connect, hybrid mail flow, PowerShell and email security.</p>
+      </div>
+
+      <div class="filter-bar" role="toolbar" aria-label="Filter guides by topic">
+        {filters.map((filter, idx) => (
+          <button
+            type="button"
+            class={`filter-btn ${idx === 0 ? 'is-active' : ''}`}
+            data-filter={filter.id}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+          >
+            <span>{filter.label}</span>
+            <span class="filter-count">{filter.count}</span>
+          </button>
+        ))}
+      </div>
+
+      <p class="guides-status" id="guides-status" aria-live="polite">
+        Showing {guides.length} of {guides.length} technical resources
+      </p>
+
+      <div class="grid" id="guides-grid">
+        {guides.map((guide) => (
+          <article
+            class={`card guide-card ${guide.featuredDark ? 'guide-card--dark' : ''}`}
+            data-group={guide.group}
+          >
+            <div><span class={`pill ${guide.pill}`}>{guide.category}</span></div>
+            <h3><a href={guide.href}>{guide.title}</a></h3>
+            <p>{guide.desc}</p>
+            <div class="card-foot">
+              <a class="arrow" href={guide.href}>{guide.cta ?? 'Read guide →'}</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </main>
+
+  <script is:inline>
+    (function () {
+      const buttons = document.querySelectorAll('.filter-btn');
+      const cards = document.querySelectorAll('#guides-grid .guide-card');
+      const status = document.getElementById('guides-status');
+      const total = cards.length;
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const selected = btn.getAttribute('data-filter') || 'all';
+          buttons.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-pressed', String(active));
+          });
+
+          let visible = 0;
+          cards.forEach((card) => {
+            const match = selected === 'all' || card.getAttribute('data-group') === selected;
+            card.classList.toggle('is-hidden', !match);
+            if (match) visible += 1;
+          });
+
+          if (status) {
+            status.textContent = `Showing ${visible} of ${total} technical resources`;
+          }
+        });
+      });
+    })();
+  </script>
 </Base>

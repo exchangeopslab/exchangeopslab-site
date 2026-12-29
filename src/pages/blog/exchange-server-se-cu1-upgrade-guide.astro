@@ -170,7 +170,7 @@ Get-ServerHealth $env:COMPUTERNAME |
 
 <script>
   document.querySelectorAll('.article-wrap pre').forEach((block) => {
-    if (block.querySelector('.copy-command')) return;
+    if (block.dataset.copyReady === 'true' || block.querySelector('button')) return;
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'copy-command';

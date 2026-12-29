@@ -1,11 +1,392 @@
 ---
 import Base from '../layouts/Base.astro';
+
+const guides = [
+  {
+    category: 'Exchange Server SE',
+    pill: 'pill--exchange',
+    title: 'Exchange Server Subscription Edition CU1 upgrade guide',
+    desc: 'Review KB5086984, the new Exchange SE product key, updated prerequisites, TLS 1.3 for SMTP, DAG preparation, installation and post-upgrade validation.',
+    href: '/blog/exchange-server-se-cu1-upgrade-guide/'
+  },
+  {
+    category: 'Exchange Security',
+    pill: 'pill--security',
+    title: 'December 2026 Exchange Server security updates',
+    desc: 'Review Exchange SE SU13 KB5133455, the separate KB5137289 .NET remediation for CVE-2026-142748, Exchange 2019 applicability and validation guidance.',
+    href: '/blog/exchange-december-2026-security-updates/'
+  },
+  {
+    category: 'Exchange Online PowerShell',
+    pill: 'pill--exo',
+    title: 'Exchange Online PowerShell connection errors',
+    desc: 'Install, connect, verify and troubleshoot the ExchangeOnlineManagement module.',
+    href: '/blog/connect-exchange-online-powershell-errors/'
+  },
+  {
+    category: 'Microsoft Entra Connect',
+    pill: 'pill--identity',
+    title: 'Microsoft Entra Connect not syncing',
+    desc: 'Trace synchronization from the ADSync service through import, synchronization and export.',
+    href: '/blog/entra-connect-not-syncing-troubleshooting/'
+  },
+  {
+    category: 'Active Directory',
+    pill: 'pill--ad',
+    title: 'Find the source of account lockouts',
+    desc: 'Use Event ID 4740, the PDC Emulator and PowerShell to locate stale credentials.',
+    href: '/blog/active-directory-account-lockout-powershell/'
+  },
+  {
+    category: 'Exchange Mail Flow',
+    pill: 'pill--exchange',
+    title: 'Exchange Server mail flow troubleshooting',
+    desc: 'Investigate queues, message tracking, connectors, DNS and transport evidence.',
+    href: '/blog/exchange-mail-flow-troubleshooting-powershell/'
+  },
+  {
+    category: 'Exchange Server SE',
+    pill: 'pill--exchange',
+    title: 'Exchange Server SE upgrade readiness',
+    desc: 'Validate supportability, AD health, DAG resilience, storage, certificates and recovery.',
+    href: '/blog/exchange-server-se-upgrade-readiness-checklist/'
+  },
+  {
+    category: 'Hybrid Identity',
+    pill: 'pill--identity',
+    title: 'User not syncing to Microsoft 365',
+    desc: 'Check filtering, UPNs, duplicate attributes, object matching and export errors.',
+    href: '/blog/user-not-syncing-to-microsoft-365/'
+  },
+  {
+    category: 'PowerShell Gallery',
+    pill: 'pill--powershell',
+    title: 'Exchange and identity command library',
+    desc: 'Copy-ready commands for Exchange Server, Exchange Online, Active Directory and Microsoft Entra Connect.',
+    href: '/powershell/',
+    cta: 'Open PowerShell Gallery →'
+  }
+];
 ---
-<Base title="ExchangeOpsLab | Exchange, Microsoft 365 and PowerShell" description="Professional Exchange Server, Exchange Online, Active Directory, Microsoft Entra Connect, hybrid mail-flow and PowerShell guidance and consulting.">
-<section class="hero"><div class="wrap hero-grid"><div><div class="eyebrow">Enterprise messaging operations</div><h1>Exchange expertise for complex environments.</h1><p>Practical technical guidance and senior consulting for Exchange Server, Exchange Online, hybrid mail flow, PowerShell automation and email security.</p><div class="actions"><a class="btn secondary" href="/blog/">Explore technical guides</a><a class="btn ghost" href="/powershell/">Open PowerShell Gallery</a><a class="btn ghost" href="#services">View professional services</a></div></div><aside class="proof"><div class="eyebrow">Built on real operations</div><h3>Evidence before assumptions.</h3><div class="proof-row"><span class="proof-icon">✓</span><div><strong>Nearly 16 years in IT</strong><span>Enterprise infrastructure and operations</span></div></div><div class="proof-row"><span class="proof-icon">✓</span><div><strong>12+ years with Exchange</strong><span>On-premises, cloud and hybrid</span></div></div><div class="proof-row"><span class="proof-icon">✓</span><div><strong>MCT, MCSE and MCSA history</strong><span>Publicly verifiable credential portfolio</span></div></div></aside></div></section>
-<section class="trust"><div class="wrap"><div class="trust-label">Focused expertise, clearly documented.</div><div class="metric"><strong>Exchange</strong><span>Server, Online and SE</span></div><div class="metric"><strong>Hybrid</strong><span>Identity, routing and migrations</span></div><div class="metric"><strong>PowerShell</strong><span>Reporting and safe automation</span></div></div></section>
-<section class="section"><div class="wrap"><div class="section-head"><div class="eyebrow">Core capabilities</div><h2>Operational guidance administrators can use.</h2><p>Every guide is designed around prerequisites, evidence collection, controlled change, rollback and measurable validation.</p></div><div class="grid"><div class="card"><span class="icon">EX</span><h3>Exchange Server</h3><p>Security updates, DAG health, OWA, certificates, transport, monitoring and Subscription Edition readiness.</p></div><div class="card"><span class="icon">HY</span><h3>Hybrid & Exchange Online</h3><p>Connectors, recipient routing, SMTP relay, authentication, migrations and Microsoft 365 mail flow.</p></div><div class="card"><span class="icon">PS</span><h3>PowerShell automation</h3><p>Audits, health reports, storage analysis, permissions and scripts with safe, read-only discovery modes.</p><a class="arrow" href="/powershell/">Browse PowerShell commands →</a></div></div></div></section>
-<section class="section soft"><div class="wrap"><div class="section-head"><div class="eyebrow">Latest guidance</div><h2>New Exchange and identity troubleshooting guides.</h2><p>Practical procedures for Exchange Server, Exchange Online, Active Directory, Microsoft Entra Connect and PowerShell administration.</p></div><div class="grid"><article class="card"><div class="eyebrow">Exchange Server SE</div><h3>Exchange Server Subscription Edition CU1 upgrade guide</h3><p>Review KB5086984, the new Exchange SE product key, updated prerequisites, TLS 1.3 for SMTP, DAG preparation, installation and post-upgrade validation.</p><a class="arrow" href="/blog/exchange-server-se-cu1-upgrade-guide/">Read guide →</a></article><article class="card"><div class="eyebrow">Exchange Security</div><h3>December 2026 Exchange Server security updates</h3><p>Review Exchange SE SU13 KB5133455, the separate KB5137289 .NET remediation for CVE-2026-142748, Exchange 2019 applicability and validation guidance.</p><a class="arrow" href="/blog/exchange-december-2026-security-updates/">Read guide →</a></article><article class="card"><div class="eyebrow">Exchange Online PowerShell</div><h3>Exchange Online PowerShell connection errors</h3><p>Install, connect, verify and troubleshoot the ExchangeOnlineManagement module.</p><a class="arrow" href="/blog/connect-exchange-online-powershell-errors/">Read guide →</a></article><article class="card"><div class="eyebrow">Microsoft Entra Connect</div><h3>Microsoft Entra Connect not syncing</h3><p>Trace synchronization from the ADSync service through import, synchronization and export.</p><a class="arrow" href="/blog/entra-connect-not-syncing-troubleshooting/">Read guide →</a></article><article class="card"><div class="eyebrow">Active Directory</div><h3>Find the source of account lockouts</h3><p>Use Event ID 4740, the PDC Emulator and PowerShell to locate stale credentials.</p><a class="arrow" href="/blog/active-directory-account-lockout-powershell/">Read guide →</a></article><article class="card"><div class="eyebrow">Exchange Mail Flow</div><h3>Exchange Server mail flow troubleshooting</h3><p>Investigate queues, message tracking, connectors, DNS and transport evidence.</p><a class="arrow" href="/blog/exchange-mail-flow-troubleshooting-powershell/">Read guide →</a></article><article class="card"><div class="eyebrow">Exchange Server SE</div><h3>Exchange Server SE upgrade readiness</h3><p>Validate supportability, AD health, DAG resilience, storage, certificates and recovery.</p><a class="arrow" href="/blog/exchange-server-se-upgrade-readiness-checklist/">Read guide →</a></article><article class="card"><div class="eyebrow">Hybrid Identity</div><h3>User not syncing to Microsoft 365</h3><p>Check filtering, UPNs, duplicate attributes, object matching and export errors.</p><a class="arrow" href="/blog/user-not-syncing-to-microsoft-365/">Read guide →</a></article><article class="card"><div class="eyebrow">PowerShell Gallery</div><h3>Exchange and identity command library</h3><p>Copy-ready commands for Exchange Server, Exchange Online, Active Directory and Microsoft Entra Connect.</p><a class="arrow" href="/powershell/">Open PowerShell Gallery →</a></article><article class="card"><div class="eyebrow">Knowledge library</div><h3>Browse all technical guides</h3><p>Review all thirteen ExchangeOpsLab guides and the PowerShell command library.</p><a class="arrow" href="/blog/">View all guides →</a></article></div></div></section>
-<section id="services" class="section"><div class="wrap"><div class="section-head"><div class="eyebrow">Professional services</div><h2>Focused support for high-impact messaging issues.</h2><p>Fixed-scope services designed for remote delivery, clear documentation and controlled implementation.</p></div><div class="grid"><div class="card"><span class="icon">01</span><h3>Exchange troubleshooting</h3><p>A focused remote investigation of one clearly defined Exchange or Microsoft 365 issue.</p><span class="price">From USD 100</span></div><div class="card"><span class="icon">02</span><h3>Mail-flow assessment</h3><p>Connectors, SMTP relay, accepted domains, SPF, DKIM, DMARC and written recommendations.</p><span class="price">From USD 150</span></div><div class="card"><span class="icon">03</span><h3>Hybrid health assessment</h3><p>Exchange, identity, certificates, routing, security posture and migration-readiness review.</p><span class="price">From USD 500</span></div></div></div></section>
-<section id="contact" class="section"><div class="wrap"><div class="cta"><div><h2>Need a second set of eyes on Exchange?</h2><p>Prepare a sanitized summary of the environment, exact error, recent changes and desired outcome. ExchangeOpsLab will confirm whether the request fits the available expertise before work begins.</p></div><a class="btn secondary" href="/contact/">Request an assessment</a></div></div></section>
+<Base
+  title="ExchangeOpsLab | Exchange, Microsoft 365 and PowerShell"
+  description="Professional Exchange Server, Exchange Online, Active Directory, Microsoft Entra Connect, hybrid mail-flow and PowerShell guidance and consulting."
+>
+  <main>
+    <!-- Hero & Credibility Section -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">Enterprise messaging operations</div>
+          <h1>Exchange expertise for complex environments.</h1>
+          <p class="hero-lead">Practical technical guidance and senior consulting for Exchange Server, Exchange Online, hybrid mail flow, PowerShell automation and email security.</p>
+          <div class="actions">
+            <a class="btn" href="/blog/">Explore technical guides →</a>
+            <a class="btn ghost" href="/powershell/">Open PowerShell Gallery</a>
+            <a class="btn text-link" href="#services">View professional services</a>
+          </div>
+          <div class="hero-creds" aria-label="Experience and credentials">
+            <span class="cred-chip">~16 years IT</span>
+            <span class="cred-chip">12+ years Exchange</span>
+            <span class="cred-chip">MCT · MCSE · MCSA</span>
+          </div>
+        </div>
+
+        <aside class="proof" aria-label="Operational credentials">
+          <div class="proof-header">
+            <div>
+              <div class="eyebrow">Built on real operations</div>
+              <h3>Evidence before assumptions.</h3>
+            </div>
+            <span class="proof-status">Verified</span>
+          </div>
+          <ul class="proof-list">
+            <li class="proof-row">
+              <span class="proof-icon" aria-hidden="true">01</span>
+              <div>
+                <strong>Nearly 16 years in IT</strong>
+                <span>Enterprise infrastructure and operations</span>
+              </div>
+            </li>
+            <li class="proof-row">
+              <span class="proof-icon" aria-hidden="true">02</span>
+              <div>
+                <strong>12+ years with Exchange</strong>
+                <span>On-premises, cloud and hybrid</span>
+              </div>
+            </li>
+            <li class="proof-row">
+              <span class="proof-icon" aria-hidden="true">03</span>
+              <div>
+                <strong>MCT, MCSE and MCSA history</strong>
+                <span>Publicly verifiable credential portfolio</span>
+              </div>
+            </li>
+          </ul>
+          <div class="proof-footer">
+            <span>Authored by Asad Ahmed</span>
+            <a href="/about/">About &amp; credentials →</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Focus Pillars Strip -->
+    <section class="trust" aria-label="Core focus areas">
+      <div class="wrap trust-grid">
+        <div class="trust-label">
+          <span>Operational Focus</span>
+          Focused expertise, clearly documented.
+        </div>
+        <div class="metric">
+          <span class="metric-code" aria-hidden="true">EX</span>
+          <div>
+            <strong>Exchange</strong>
+            <span>Server, Online and SE</span>
+          </div>
+        </div>
+        <div class="metric">
+          <span class="metric-code" aria-hidden="true">HY</span>
+          <div>
+            <strong>Hybrid</strong>
+            <span>Identity, routing and migrations</span>
+          </div>
+        </div>
+        <div class="metric">
+          <span class="metric-code" aria-hidden="true">PS</span>
+          <div>
+            <strong>PowerShell</strong>
+            <span>Reporting and safe automation</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Capabilities -->
+    <section class="section white">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">Core capabilities</div>
+          <h2>Operational guidance administrators can use.</h2>
+          <p>Every guide is designed around prerequisites, evidence collection, controlled change, rollback and measurable validation.</p>
+        </div>
+        <div class="grid">
+          <article class="card capability-card" data-domain="ex">
+            <div class="cap-top">
+              <span class="icon">EX</span>
+              <span class="cap-tag">On-Premises &amp; SE</span>
+            </div>
+            <h3>Exchange Server</h3>
+            <p>Security updates, DAG health, OWA, certificates, transport, monitoring and Subscription Edition readiness.</p>
+            <ul class="cap-list" aria-label="Exchange Server topics">
+              <li>SE &amp; CU1</li>
+              <li>DAG Health</li>
+              <li>OWA &amp; IIS</li>
+              <li>Certificates</li>
+            </ul>
+          </article>
+
+          <article class="card capability-card" data-domain="hy">
+            <div class="cap-top">
+              <span class="icon">HY</span>
+              <span class="cap-tag">Microsoft 365</span>
+            </div>
+            <h3>Hybrid &amp; Exchange Online</h3>
+            <p>Connectors, recipient routing, SMTP relay, authentication, migrations and Microsoft 365 mail flow.</p>
+            <ul class="cap-list" aria-label="Hybrid topics">
+              <li>Mail Flow</li>
+              <li>SMTP / HVE</li>
+              <li>Entra Connect</li>
+              <li>Migrations</li>
+            </ul>
+          </article>
+
+          <article class="card capability-card" data-domain="ps">
+            <div class="cap-top">
+              <span class="icon">PS</span>
+              <span class="cap-tag">Automation</span>
+            </div>
+            <h3>PowerShell automation</h3>
+            <p>Audits, health reports, storage analysis, permissions and scripts with safe, read-only discovery modes.</p>
+            <ul class="cap-list" aria-label="PowerShell topics">
+              <li>EMS</li>
+              <li>EXO v3</li>
+              <li>AD Module</li>
+              <li>ADSync</li>
+            </ul>
+            <div class="card-foot">
+              <a class="arrow" href="/powershell/">Browse PowerShell commands →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- PowerShell Gallery Terminal Preview -->
+    <section class="section" aria-label="PowerShell Command Library preview">
+      <div class="wrap">
+        <div class="ps-spotlight">
+          <div>
+            <div class="eyebrow eyebrow-dark">PowerShell Gallery</div>
+            <h2>Exchange and identity command library.</h2>
+            <p>Copy-ready, read-only-first commands for Exchange Server, Exchange Online, Active Directory and Microsoft Entra Connect — clearly labeled with where to run each check.</p>
+            <div class="ps-domains">
+              <span class="ps-domain-tag">Exchange Server</span>
+              <span class="ps-domain-tag">Exchange Online</span>
+              <span class="ps-domain-tag">Active Directory</span>
+              <span class="ps-domain-tag">Entra Connect</span>
+            </div>
+            <div class="actions">
+              <a class="btn" href="/powershell/">Open PowerShell Gallery →</a>
+            </div>
+          </div>
+
+          <div class="terminal" aria-label="Sample PowerShell health check commands">
+            <div class="terminal-bar">
+              <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+              <span class="terminal-title">Exchange Management Shell — Read-only checks</span>
+              <button type="button" class="terminal-copy-btn" data-copy-target="home-ps-snippet" aria-label="Copy sample PowerShell commands">Copy</button>
+            </div>
+            <div class="terminal-body" id="home-ps-snippet"><span class="terminal-line"><span class="t-comment"># Check Exchange builds and server roles</span></span>
+<span class="terminal-line"><span class="t-prompt">PS&gt; </span><span class="t-cmd">Get-ExchangeServer</span> <span class="t-pipe">|</span> <span class="t-cmd">Format-Table</span> Name,Edition,AdminDisplayVersion <span class="t-flag">-Auto</span></span>
+<span class="terminal-line"></span>
+<span class="terminal-line"><span class="t-comment"># Verify transport queues before maintenance</span></span>
+<span class="terminal-line"><span class="t-prompt">PS&gt; </span><span class="t-cmd">Get-Queue</span> <span class="t-pipe">|</span> <span class="t-cmd">Sort-Object</span> MessageCount <span class="t-flag">-Descending</span> <span class="t-pipe">|</span></span>
+<span class="terminal-line">    <span class="t-cmd">Format-Table</span> Identity,Status,MessageCount,NextHopDomain <span class="t-flag">-Auto</span></span>
+<span class="terminal-line"></span>
+<span class="terminal-line"><span class="t-comment"># Validate DAG copy health</span></span>
+<span class="terminal-line"><span class="t-prompt">PS&gt; </span><span class="t-cmd">Test-ReplicationHealth</span> <span class="t-pipe">|</span> <span class="t-cmd">Format-Table</span> Server,Check,Result <span class="t-flag">-Auto</span></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Latest Guidance Grid -->
+    <section class="section soft">
+      <div class="wrap">
+        <div class="section-head-row">
+          <div class="section-head">
+            <div class="eyebrow">Latest guidance</div>
+            <h2>New Exchange and identity troubleshooting guides.</h2>
+            <p>Practical procedures for Exchange Server, Exchange Online, Active Directory, Microsoft Entra Connect and PowerShell administration.</p>
+          </div>
+          <a class="section-meta-link" href="/blog/">View all 13 guides →</a>
+        </div>
+
+        <div class="grid">
+          {guides.map((guide) => (
+            <article class="card guide-card">
+              <div><span class={`pill ${guide.pill}`}>{guide.category}</span></div>
+              <h3><a href={guide.href}>{guide.title}</a></h3>
+              <p>{guide.desc}</p>
+              <div class="card-foot">
+                <a class="arrow" href={guide.href}>{guide.cta ?? 'Read guide →'}</a>
+              </div>
+            </article>
+          ))}
+
+          <article class="card guide-card guide-card--dark guide-card--banner">
+            <div class="guide-banner-copy">
+              <div><span class="pill pill--powershell">Knowledge library</span></div>
+              <h3><a href="/blog/">Browse all technical guides</a></h3>
+              <p>Review all thirteen ExchangeOpsLab guides and the PowerShell command library.</p>
+            </div>
+            <div class="card-foot">
+              <a class="btn" href="/blog/">View all guides →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fixed-Scope Consulting Services -->
+    <section id="services" class="section white">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">Professional services</div>
+          <h2>Focused support for high-impact messaging issues.</h2>
+          <p>Fixed-scope services designed for remote delivery, clear documentation and controlled implementation.</p>
+        </div>
+
+        <div class="service-grid">
+          <article class="service-card">
+            <div class="service-head">
+              <span class="service-tier">Tier 01</span>
+              <span class="pill pill--ops">Remote</span>
+            </div>
+            <h3>Exchange troubleshooting</h3>
+            <p>A focused remote investigation of one clearly defined Exchange or Microsoft 365 issue.</p>
+            <div class="service-price-block">
+              <span class="service-price-label">Starting fee</span>
+              <span class="price">From USD 100</span>
+            </div>
+            <ul class="service-scope">
+              <li>Single clearly defined issue</li>
+              <li>Evidence-first diagnostics</li>
+              <li>Documented findings &amp; next steps</li>
+            </ul>
+            <div class="card-foot">
+              <a class="btn light-outline" href="/contact/">Request troubleshooting</a>
+            </div>
+          </article>
+
+          <article class="service-card service-card--featured">
+            <div class="service-head">
+              <span class="service-tier">Tier 02 · Popular</span>
+              <span class="pill pill--exchange">Assessment</span>
+            </div>
+            <h3>Mail-flow assessment</h3>
+            <p>Connectors, SMTP relay, accepted domains, SPF, DKIM, DMARC and written recommendations.</p>
+            <div class="service-price-block">
+              <span class="service-price-label">Starting fee</span>
+              <span class="price">From USD 150</span>
+            </div>
+            <ul class="service-scope">
+              <li>Connectors &amp; SMTP relay review</li>
+              <li>Accepted domains, SPF, DKIM &amp; DMARC</li>
+              <li>Written prioritized recommendations</li>
+            </ul>
+            <div class="card-foot">
+              <a class="btn" href="/contact/">Request assessment</a>
+            </div>
+          </article>
+
+          <article class="service-card">
+            <div class="service-head">
+              <span class="service-tier">Tier 03</span>
+              <span class="pill pill--identity">Full Review</span>
+            </div>
+            <h3>Hybrid health assessment</h3>
+            <p>Exchange, identity, certificates, routing, security posture and migration-readiness review.</p>
+            <div class="service-price-block">
+              <span class="service-price-label">Starting fee</span>
+              <span class="price">From USD 500</span>
+            </div>
+            <ul class="service-scope">
+              <li>Exchange, identity &amp; certificates</li>
+              <li>Routing &amp; security posture review</li>
+              <li>Migration-readiness documentation</li>
+            </ul>
+            <div class="card-foot">
+              <a class="btn light-outline" href="/contact/">Request hybrid review</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Closing CTA Banner -->
+    <section id="contact" class="section">
+      <div class="wrap">
+        <div class="cta">
+          <div>
+            <div class="eyebrow eyebrow-dark">Engagement intake</div>
+            <h2>Need a second set of eyes on Exchange?</h2>
+            <p>Prepare a sanitized summary of the environment, exact error, recent changes and desired outcome. ExchangeOpsLab will confirm whether the request fits the available expertise before work begins.</p>
+          </div>
+          <a class="btn secondary" href="/contact/">Request an assessment →</a>
+        </div>
+      </div>
+    </section>
+  </main>
 </Base>

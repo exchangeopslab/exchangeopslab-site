@@ -43,82 +43,239 @@ const adConnectCommands = [
   { title: 'Check the ADSync service', shell: 'PowerShell on the Entra Connect server', code: 'Get-Service ADSync | Format-Table Name,Status,StartType -Auto' }
 ];
 const sections = [
-  { id: 'exchange-server', label: 'Exchange Server', intro: 'On-premises Exchange health, mailboxes, transport queues, databases and DAG operations.', commands: exchangeCommands },
-  { id: 'exchange-online', label: 'Exchange Online', intro: 'Microsoft 365 mailbox administration, permissions, statistics and message tracing.', commands: exchangeOnlineCommands },
-  { id: 'active-directory', label: 'Active Directory', intro: 'User, group, domain-controller and replication checks for Windows Server Active Directory.', commands: adCommands },
-  { id: 'entra-connect', label: 'Microsoft Entra Connect', intro: 'Synchronization scheduler, connectors, delta sync, full sync and service checks. Formerly Azure AD Connect.', commands: adConnectCommands }
+  { id: 'exchange-server', tag: 'EMS', pill: 'pill--exchange', label: 'Exchange Server', intro: 'On-premises Exchange health, mailboxes, transport queues, databases and DAG operations.', commands: exchangeCommands },
+  { id: 'exchange-online', tag: 'EXO', pill: 'pill--exo', label: 'Exchange Online', intro: 'Microsoft 365 mailbox administration, permissions, statistics and message tracing.', commands: exchangeOnlineCommands },
+  { id: 'active-directory', tag: 'AD', pill: 'pill--ad', label: 'Active Directory', intro: 'User, group, domain-controller and replication checks for Windows Server Active Directory.', commands: adCommands },
+  { id: 'entra-connect', tag: 'ADSYNC', pill: 'pill--identity', label: 'Microsoft Entra Connect', intro: 'Synchronization scheduler, connectors, delta sync, full sync and service checks. Formerly Azure AD Connect.', commands: adConnectCommands }
 ];
 ---
 <Base title="PowerShell Command Gallery: Exchange, Exchange Online, Active Directory and Entra Connect | ExchangeOpsLab" description="Copy-ready PowerShell commands for Exchange Server, Exchange Online, Active Directory and Microsoft Entra Connect administration.">
-  <article class="article gallery">
-    <div class="eyebrow">PowerShell Command Gallery</div>
-    <h1>Exchange, Exchange Online, Active Directory and Entra Connect PowerShell</h1>
-    <p class="muted">By Asad Ahmed · Published {published} · Updated {updated} · Reference guide</p>
-    <p class="lead">A practical command library for messaging and identity administrators. Each example identifies where it should be run and uses placeholder domains and identities that must be replaced before use.</p>
+  <main class="section soft">
+    <div class="wrap">
+      <article class="article gallery">
+        <div class="eyebrow">PowerShell Command Gallery · 32 commands</div>
+        <h1>Exchange, Exchange Online, Active Directory and Entra Connect PowerShell</h1>
+        <p class="muted">By Asad Ahmed · Published {published} · Updated {updated} · Reference guide</p>
+        <p class="lead">A practical command library for messaging and identity administrators. Each example identifies where it should be run and uses placeholder domains and identities that must be replaced before use.</p>
 
-    <div class="notice"><strong>Safety notes:</strong> Start with read-only commands. Test changes in a non-production environment where possible, confirm the target object, and export the existing configuration before using commands that modify or remove data. Some commands require elevated permissions and the relevant Microsoft module.</div>
+        <div class="notice"><strong>Safety notes:</strong> Start with read-only commands. Test changes in a non-production environment where possible, confirm the target object, and export the existing configuration before using commands that modify or remove data. Some commands require elevated permissions and the relevant Microsoft module.</div>
 
-    <nav class="jump" aria-label="Command gallery sections">
-      {sections.map((section) => <a href={`#${section.id}`}>{section.label}</a>)}
-    </nav>
-
-    {sections.map((section) => (
-      <section id={section.id} class="command-section">
-        <h2>{section.label}</h2>
-        <p>{section.intro}</p>
-        <div class="command-grid">
-          {section.commands.map((command) => (
-            <article class="command-card">
-              <h3>{command.title}</h3>
-              <p class="run"><strong>Run in:</strong> {command.shell}</p>
-              <div class="code-wrap"><div class="code-toolbar"><span>PowerShell</span><button class="copy-btn" type="button" aria-label={`Copy ${command.title} command`}>Copy</button></div><pre><code>{command.code}</code></pre></div>
-            </article>
+        <nav class="jump" aria-label="Command gallery sections">
+          {sections.map((section) => (
+            <a href={`#${section.id}`}>
+              <span class="jump-tag">{section.tag}</span>
+              <span>{section.label}</span>
+            </a>
           ))}
-        </div>
-      </section>
-    ))}
+        </nav>
 
-    <section class="usage">
-      <h2>Before running a command</h2>
-      <ol>
-        <li>Replace sample values such as <code>contoso.com</code>, mailbox addresses, group names and user identities.</li>
-        <li>Confirm whether the task belongs to on-premises Exchange, Exchange Online, Active Directory or the Entra Connect server.</li>
-        <li>Run the read-only verification command first and review the returned object.</li>
-        <li>For production changes, record the existing configuration and prepare a rollback command.</li>
-        <li>Use an account with only the permissions required for the task.</li>
-      </ol>
-    </section>
+        {sections.map((section) => (
+          <section id={section.id} class="command-section">
+            <div class="section-label-row">
+              <span class={`pill ${section.pill}`}>{section.tag}</span>
+              <h2>{section.label}</h2>
+            </div>
+            <p class="section-intro">{section.intro}</p>
+            <div class="command-grid">
+              {section.commands.map((command) => (
+                <article class="command-card">
+                  <h3>{command.title}</h3>
+                  <p class="run"><strong>Run in:</strong> {command.shell}</p>
+                  <div class="code-wrap">
+                    <div class="code-toolbar">
+                      <span class="toolbar-label">
+                        <span class="toolbar-dot" aria-hidden="true"></span>
+                        <span>{section.tag} · PowerShell</span>
+                      </span>
+                      <button class="copy-btn" type="button" aria-label={`Copy ${command.title} command`}>Copy</button>
+                    </div>
+                    <pre><code>{command.code}</code></pre>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        ))}
 
-    <div class="notice"><strong>Technical disclaimer:</strong> Commands are provided as administrator references. Output and supported parameters can vary by Exchange build, module version, Windows Server version and Microsoft 365 service changes. Validate commands against current Microsoft documentation before production use.</div>
-  </article>
+        <section class="usage">
+          <h2>Before running a command</h2>
+          <ol>
+            <li>Replace sample values such as <code>contoso.com</code>, mailbox addresses, group names and user identities.</li>
+            <li>Confirm whether the task belongs to on-premises Exchange, Exchange Online, Active Directory or the Entra Connect server.</li>
+            <li>Run the read-only verification command first and review the returned object.</li>
+            <li>For production changes, record the existing configuration and prepare a rollback command.</li>
+            <li>Use an account with only the permissions required for the task.</li>
+          </ol>
+        </section>
+
+        <div class="notice"><strong>Technical disclaimer:</strong> Commands are provided as administrator references. Output and supported parameters can vary by Exchange build, module version, Windows Server version and Microsoft 365 service changes. Validate commands against current Microsoft documentation before production use.</div>
+      </article>
+    </div>
+  </main>
 </Base>
 
 <style>
-  .gallery { max-width: 1120px; }
-  .lead { font-size: 1.12rem; line-height: 1.75; }
-  .jump { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1.5rem 0 2.25rem; }
-  .jump a { display: inline-block; padding: .65rem .9rem; border: 1px solid rgba(120,140,170,.35); border-radius: 999px; text-decoration: none; font-weight: 700; }
-  .command-section { scroll-margin-top: 2rem; margin-top: 3rem; }
-  .command-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; margin-top: 1.25rem; }
-  .command-card { min-width: 0; padding: 1.1rem; border: 1px solid rgba(120,140,170,.3); border-radius: 14px; background: rgba(120,140,170,.06); }
-  .command-card h3 { margin-top: 0; font-size: 1.05rem; }
-  .run { font-size: .9rem; opacity: .82; }
-  .code-wrap { margin-top: .85rem; overflow: hidden; border-radius: 10px; background: #101827; }
-  .code-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .45rem .55rem .45rem 1rem; border-bottom: 1px solid #334155; color: #aebbd0; font-size: .76rem; font-weight: 700; }
-  .copy-btn { flex: 0 0 auto; padding: .38rem .7rem; border: 1px solid #52627a; border-radius: 7px; background: #243149; color: #fff; font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; }
-  .copy-btn:hover { background: #334563; }
-  .copy-btn:focus-visible { outline: 3px solid #70a5ff; outline-offset: 2px; }
-  .copy-btn.copied { background: #176b3a; border-color: #2c9b59; }
-  pre { overflow-x: auto; margin: 0; padding: 1rem; border-radius: 0; background: #101827; color: #e8eef8; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
-  pre code { color: inherit; white-space: inherit; overflow-wrap: inherit; word-break: inherit; }
-  .usage { margin-top: 3rem; }
-  @media (max-width: 760px) { .command-grid { grid-template-columns: 1fr; } }
+  .gallery { max-width: 1120px; margin: 0 auto; }
+  .lead { font-size: 1.06rem; line-height: 1.68; color: var(--ink-secondary); }
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 24px 0 32px;
+  }
+  .jump a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+  }
+  .jump a:hover {
+    border-color: var(--blue);
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
+  .jump-tag {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--obsidian);
+    color: var(--sky);
+    letter-spacing: 0.05em;
+  }
+  .command-section { scroll-margin-top: 86px; margin-top: 44px; }
+  .section-label-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .section-label-row h2 {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+  .section-intro { color: var(--muted); margin: 8px 0 0; }
+  .command-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .command-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--canvas);
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .command-card:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-sm);
+  }
+  .command-card h3 {
+    margin: 0 0 6px;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .run {
+    font-size: 0.84rem;
+    color: var(--muted);
+    margin: 0 0 12px;
+  }
+  .run strong { color: var(--ink-secondary); }
+  .code-wrap {
+    margin-top: 12px;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--terminal-bg);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+  }
+  .code-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 10px 8px 14px;
+    background: var(--terminal-bar);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    color: #94a3b8;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+  .toolbar-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .toolbar-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--emerald-bright);
+  }
+  .copy-btn {
+    flex: 0 0 auto;
+    padding: 5px 10px;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    background: #1e293b;
+    color: #f1f5f9;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .copy-btn:hover { background: #334155; border-color: #64748b; }
+  .copy-btn:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+  .copy-btn.copied { background: #065f46; border-color: #10b981; color: #ecfdf5; }
+  .code-wrap pre {
+    overflow-x: auto;
+    margin: 0;
+    padding: 14px;
+    border: 0;
+    border-radius: 0;
+    background: var(--terminal-bg);
+    color: #e2e8f0;
+    font-size: 0.8rem;
+    line-height: 1.62;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .code-wrap pre code { color: inherit; white-space: inherit; overflow-wrap: inherit; word-break: inherit; }
+  .usage { margin-top: 44px; }
+  .usage ol { padding-left: 20px; color: var(--ink-secondary); }
+  .usage li { margin: 8px 0; }
+  @media (max-width: 820px) { .command-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) {
+    .gallery { margin: 0; }
+    .command-card { padding: 14px; }
+    .jump a { width: 100%; }
+  }
 </style>
 
-<script>
+<script is:inline>
   document.querySelectorAll('.copy-btn').forEach((button) => {
     button.addEventListener('click', async () => {
-      const code = button.parentElement?.querySelector('code')?.textContent?.trim() ?? '';
+      const code = button.closest('.code-wrap')?.querySelector('code')?.textContent?.trim() ?? '';
       if (!code) return;
       try {
         await navigator.clipboard.writeText(code);
