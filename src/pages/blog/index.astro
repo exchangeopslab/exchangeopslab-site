@@ -126,10 +126,27 @@ const filters = [
   { id: 'exo-ad', label: 'EXO & AD', count: guides.filter((g) => g.group === 'exo-ad').length },
   { id: 'powershell', label: 'PowerShell', count: guides.filter((g) => g.group === 'powershell').length }
 ];
+const collectionSchema = {
+  '@type': 'CollectionPage',
+  name: 'Technical Guides | ExchangeOpsLab',
+  url: 'https://exchangeopslab.com/blog/',
+  description: 'Practical Exchange Server, Exchange Online, Active Directory, Microsoft Entra Connect, hybrid identity, PowerShell and email security guides.',
+  mainEntity: {
+    '@type': 'ItemList',
+    numberOfItems: guides.length,
+    itemListElement: guides.map((guide, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: guide.title,
+      url: `https://exchangeopslab.com${guide.href}`
+    }))
+  }
+};
 ---
 <Base
   title="Technical Guides | ExchangeOpsLab"
   description="Practical Exchange Server, Exchange Online, Active Directory, Microsoft Entra Connect, hybrid identity, PowerShell and email security guides."
+  schema={collectionSchema}
 >
   <main class="section soft">
     <div class="wrap">

@@ -1,9 +1,75 @@
 ---
 import Base from '../../layouts/Base.astro';
 const title = 'Exchange Server Subscription Edition CU1: Upgrade Guide and Important Changes';
-const description = 'Exchange Server SE CU1 (KB5086984) upgrade guide covering the new product key, prerequisites, TLS 1.3 SMTP support, DAG preparation, installation and post-upgrade checks.';
+const description = 'Exchange SE CU1 (KB5086984) upgrade guide: new product key, prerequisites, TLS 1.3 SMTP support, DAG prep, setup and post-upgrade checks.';
+const cu1Schema = [
+  {
+    '@type': 'TechArticle',
+    headline: title,
+    description,
+    url: 'https://exchangeopslab.com/blog/exchange-server-se-cu1-upgrade-guide/',
+    datePublished: '2026-12-14',
+    dateModified: '2026-12-14',
+    author: { '@type': 'Person', name: 'Asad Ahmed', url: 'https://exchangeopslab.com/about/' },
+    publisher: { '@id': 'https://exchangeopslab.com/#organization' },
+    image: 'https://exchangeopslab.com/og-image.png'
+  },
+  {
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'What is the KB number for Exchange Server SE CU1?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Exchange Server Subscription Edition Cumulative Update 1 is KB5086984 and was released on 10 December 2026.'
+        }
+      },
+      {
+        '@type': 'Question',
+        name: 'Does Exchange SE CU1 require a new product key?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Yes. Starting with CU1, Exchange SE requires an Exchange SE-specific product key for applicable upgrades and new installations. A server still using an Exchange 2019 key can enter trial mode with reduced functionality if the new key is not applied.'
+        }
+      },
+      {
+        '@type': 'Question',
+        name: 'Does CU1 include the latest Exchange Security Update?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'No. CU1 includes Exchange security changes released through October 2026. After the CU upgrade, install the latest Security Update specifically applicable to Exchange SE CU1.'
+        }
+      },
+      {
+        '@type': 'Question',
+        name: 'Does Exchange SE CU1 support TLS 1.3 for SMTP?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Yes. CU1 adds TLS 1.3 support for SMTP on Windows Server 2022 and later. Validate connectors, gateways, applications, load balancers and monitoring before relying on TLS 1.3 in production.'
+        }
+      },
+      {
+        '@type': 'Question',
+        name: 'Can CU1 be installed on all DAG members at once?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'No. Use the established DAG maintenance process and upgrade one member at a time. Return each server to a validated state before moving to the next DAG member.'
+        }
+      }
+    ]
+  }
+];
 ---
-<Base title={title} description={description}>
+<Base
+  title={title}
+  description={description}
+  type="article"
+  publishedTime="2026-12-14"
+  modifiedTime="2026-12-14"
+  breadcrumbName="Exchange SE CU1 upgrade guide"
+  schema={cu1Schema}
+>
   <main class="section">
     <article class="wrap article-wrap">
       <p class="eyebrow">Exchange Server Subscription Edition</p>

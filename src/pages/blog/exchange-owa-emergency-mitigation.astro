@@ -3,11 +3,26 @@ import Base from '../../layouts/Base.astro';
 
 const published = '8 December 2026';
 const updated = '8 December 2026';
+const articleSchema = {
+  '@type': 'TechArticle',
+  headline: 'CVE-2026-145693: Verify the Exchange OWA mitigation',
+  description: "Verify and apply Microsoft's emergency mitigation for the actively exploited Exchange OWA vulnerability CVE-2026-145693.",
+  url: 'https://exchangeopslab.com/blog/exchange-owa-emergency-mitigation/',
+  datePublished: '2026-12-08',
+  dateModified: '2026-12-08',
+  author: { '@type': 'Person', name: 'Asad Ahmed', url: 'https://exchangeopslab.com/about/' },
+  publisher: { '@id': 'https://exchangeopslab.com/#organization' },
+  image: 'https://exchangeopslab.com/og-image.png'
+};
 ---
 
 <Base
   title="CVE-2026-145693: Exchange OWA Mitigation Guide | ExchangeOpsLab"
   description="Verify and apply Microsoft's emergency mitigation for the actively exploited Exchange OWA vulnerability CVE-2026-145693."
+  type="article"
+  publishedTime="2026-12-08"
+  modifiedTime="2026-12-08"
+  schema={articleSchema}
 >
   <article class="article">
     <div class="eyebrow">Exchange Server Security</div>

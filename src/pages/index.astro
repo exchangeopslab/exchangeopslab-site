@@ -67,10 +67,58 @@ const guides = [
     cta: 'Open PowerShell Gallery →'
   }
 ];
+const servicesSchema = {
+  '@type': 'ProfessionalService',
+  name: 'ExchangeOpsLab Consulting Services',
+  url: 'https://exchangeopslab.com/#services',
+  provider: { '@id': 'https://exchangeopslab.com/#organization' },
+  areaServed: 'Worldwide',
+  serviceType: 'Enterprise Exchange and Microsoft 365 Consulting',
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Fixed-scope messaging services',
+    itemListElement: [
+      {
+        '@type': 'Offer',
+        name: 'Exchange troubleshooting',
+        description: 'A focused remote investigation of one clearly defined Exchange or Microsoft 365 issue.',
+        priceSpecification: {
+          '@type': 'PriceSpecification',
+          price: '100',
+          priceCurrency: 'USD',
+          minPrice: '100'
+        }
+      },
+      {
+        '@type': 'Offer',
+        name: 'Mail-flow assessment',
+        description: 'Connectors, SMTP relay, accepted domains, SPF, DKIM, DMARC and written recommendations.',
+        priceSpecification: {
+          '@type': 'PriceSpecification',
+          price: '150',
+          priceCurrency: 'USD',
+          minPrice: '150'
+        }
+      },
+      {
+        '@type': 'Offer',
+        name: 'Hybrid health assessment',
+        description: 'Exchange, identity, certificates, routing, security posture and migration-readiness review.',
+        priceSpecification: {
+          '@type': 'PriceSpecification',
+          price: '500',
+          priceCurrency: 'USD',
+          minPrice: '500'
+        }
+      }
+    ]
+  }
+};
 ---
 <Base
   title="ExchangeOpsLab | Exchange, Microsoft 365 and PowerShell"
   description="Professional Exchange Server, Exchange Online, Active Directory, Microsoft Entra Connect, hybrid mail-flow and PowerShell guidance and consulting."
+  schema={servicesSchema}
 >
   <main>
     <!-- Hero & Credibility Section -->

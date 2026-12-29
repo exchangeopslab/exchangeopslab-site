@@ -1,7 +1,19 @@
 ---
 import Base from '../../layouts/Base.astro';
+const description = 'Verify Exchange DAG replication, quorum, database copy queues, and activation capacity with PowerShell before installing cumulative or security updates.';
+const articleSchema = {
+  '@type': 'TechArticle',
+  headline: 'Verify Exchange DAG health before patching',
+  description,
+  url: 'https://exchangeopslab.com/blog/exchange-dag-health-before-patching/',
+  datePublished: '2026-12-08',
+  dateModified: '2026-12-08',
+  author: { '@type': 'Person', name: 'Asad Ahmed', url: 'https://exchangeopslab.com/about/' },
+  publisher: { '@id': 'https://exchangeopslab.com/#organization' },
+  image: 'https://exchangeopslab.com/og-image.png'
+};
 ---
-<Base title="Verify Exchange DAG Health Before Patching | ExchangeOpsLab" description="A practical pre-patching health checklist for Exchange database availability groups."><article class="article"><div class="eyebrow">Exchange High Availability</div><h1>Verify Exchange DAG health before patching</h1><p class="muted">By Asad Ahmed · Published 8 December 2026 · 10-minute read</p><div class="notice"><strong>Operational rule:</strong> Do not place a DAG member into maintenance mode until replication, copy queues, replay queues, content indexes, cluster quorum and activation capacity have been reviewed.</div><p>A patch can convert a hidden replication problem into an outage. The objective is to prove that the remaining DAG members can host every active database while one server is unavailable.</p><h2>1. Inventory the DAG</h2><pre><code>{`Get-DatabaseAvailabilityGroup -Status |
+<Base title="Verify Exchange DAG Health Before Patching | ExchangeOpsLab" description={description} type="article" publishedTime="2026-12-08" modifiedTime="2026-12-08" schema={articleSchema}><article class="article"><div class="eyebrow">Exchange High Availability</div><h1>Verify Exchange DAG health before patching</h1><p class="muted">By Asad Ahmed · Published 8 December 2026 · 10-minute read</p><div class="notice"><strong>Operational rule:</strong> Do not place a DAG member into maintenance mode until replication, copy queues, replay queues, content indexes, cluster quorum and activation capacity have been reviewed.</div><p>A patch can convert a hidden replication problem into an outage. The objective is to prove that the remaining DAG members can host every active database while one server is unavailable.</p><h2>1. Inventory the DAG</h2><pre><code>{`Get-DatabaseAvailabilityGroup -Status |
   Format-List Name,Servers,OperationalServers,PrimaryActiveManager,WitnessServer,WitnessDirectory,DatacenterActivationMode`}</code></pre><h2>2. Run replication health on every member</h2><pre><code>{`Get-DatabaseAvailabilityGroup |
   Select-Object -ExpandProperty Servers |
   ForEach-Object {

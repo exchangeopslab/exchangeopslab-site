@@ -6,18 +6,113 @@ const {
   description = 'Professional Exchange, Microsoft 365 and PowerShell guidance',
   image = '/og-image.png',
   type = 'website',
-  noindex = false
+  noindex = false,
+  publishedTime,
+  modifiedTime,
+  breadcrumbName,
+  schema
 } = Astro.props;
 
 const siteName = 'ExchangeOpsLab';
+const siteUrl = (Astro.site ?? Astro.url.origin).toString().replace(/\/$/, '');
 const pathname = Astro.url.pathname;
-const canonicalURL = new URL(pathname, Astro.site ?? Astro.url.origin);
-const socialImageURL = new URL(image, Astro.site ?? Astro.url.origin);
+const canonicalURL = new URL(pathname, `${siteUrl}/`).toString();
+const socialImageURL = new URL(image, `${siteUrl}/`).toString();
 
+const isHome = pathname === '/';
 const isBlog = pathname.startsWith('/blog');
 const isPowerShell = pathname.startsWith('/powershell');
 const isAbout = pathname.startsWith('/about');
 const isContact = pathname.startsWith('/contact');
+
+const organizationSchema = {
+  '@type': 'Organization',
+  '@id': `${siteUrl}/#organization`,
+  name: siteName,
+  url: `${siteUrl}/`,
+  logo: {
+    '@type': 'ImageObject',
+    url: `${siteUrl}/og-image.png`,
+    width: 1200,
+    height: 630
+  },
+  email: 'contact@exchangeopslab.com',
+  sameAs: ['https://www.credly.com/users/asad.ahmed/badges']
+};
+
+const websiteSchema = {
+  '@type': 'WebSite',
+  '@id': `${siteUrl}/#website`,
+  name: siteName,
+  url: `${siteUrl}/`,
+  description: 'Professional Exchange Server, Exchange Online, Active Directory, Microsoft Entra Connect, hybrid mail-flow and PowerShell guidance.',
+  publisher: { '@id': `${siteUrl}/#organization` },
+  inLanguage: 'en'
+};
+
+const segments = pathname.split('/').filter(Boolean);
+const segmentLabels = {
+  blog: 'Technical guides',
+  powershell: 'PowerShell Gallery',
+  about: 'About',
+  contact: 'Contact',
+  privacy: 'Privacy Policy',
+  cookies: 'Cookie Policy',
+  disclaimer: 'Technical Disclaimer',
+  'editorial-policy': 'Editorial Policy',
+  terms: 'Terms of Use'
+};
+
+const graphNodes = [organizationSchema, websiteSchema];
+
+if (!isHome && segments.length > 0) {
+  const items = [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'Home',
+      item: `${siteUrl}/`
+    }
+  ];
+
+  let acc = '';
+  segments.forEach((seg, idx) => {
+    acc += `/${seg}`;
+    const isLast = idx === segments.length - 1;
+    const rawLabel =
+      (isLast && breadcrumbName) ||
+      segmentLabels[seg] ||
+      (isLast ? title.replace(/\s*\|\s*ExchangeOpsLab\s*$/i, '') : seg.replace(/-/g, ' '));
+    items.push({
+      '@type': 'ListItem',
+      position: idx + 2,
+      name: rawLabel,
+      item: `${siteUrl}${acc}/`
+    });
+  });
+
+  graphNodes.push({
+    '@type': 'BreadcrumbList',
+    '@id': `${canonicalURL}#breadcrumb`,
+    itemListElement: items
+  });
+}
+
+if (schema) {
+  const extra = Array.isArray(schema) ? schema : [schema];
+  extra.forEach((node) => {
+    if (node && typeof node === 'object') {
+      const cleaned = { ...node };
+      delete cleaned['@context'];
+      graphNodes.push(cleaned);
+    }
+  });
+}
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': graphNodes
+};
 ---
 <!doctype html>
 <html lang="en">
@@ -25,6 +120,7 @@ const isContact = pathname.startsWith('/contact');
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <meta name="author" content="Asad Ahmed" />
     <meta name="theme-color" content="#07111F" />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
 
@@ -39,17 +135,27 @@ const isContact = pathname.startsWith('/contact');
     />
 
     <meta property="og:site_name" content={siteName} />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={type} />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:image" content={socialImageURL} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={`${title} | ${siteName}`} />
+    {type === 'article' && <meta property="article:author" content="Asad Ahmed" />}
+    {type === 'article' && publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {type === 'article' && modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={socialImageURL} />
+    <meta name="twitter:image:alt" content={`${title} | ${siteName}`} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)}></script>
 
     <title>{title}</title>
   </head>

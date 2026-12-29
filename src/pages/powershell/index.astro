@@ -48,8 +48,31 @@ const sections = [
   { id: 'active-directory', tag: 'AD', pill: 'pill--ad', label: 'Active Directory', intro: 'User, group, domain-controller and replication checks for Windows Server Active Directory.', commands: adCommands },
   { id: 'entra-connect', tag: 'ADSYNC', pill: 'pill--identity', label: 'Microsoft Entra Connect', intro: 'Synchronization scheduler, connectors, delta sync, full sync and service checks. Formerly Azure AD Connect.', commands: adConnectCommands }
 ];
+const psSchema = {
+  '@type': 'TechArticle',
+  headline: 'Exchange, Exchange Online, Active Directory and Entra Connect PowerShell Command Gallery',
+  description: 'Copy-ready, read-only-first PowerShell commands for Exchange Server, Exchange Online, Active Directory, and Microsoft Entra Connect administration.',
+  url: 'https://exchangeopslab.com/powershell/',
+  datePublished: '2026-12-09',
+  dateModified: '2026-12-09',
+  author: {
+    '@type': 'Person',
+    name: 'Asad Ahmed',
+    url: 'https://exchangeopslab.com/about/'
+  },
+  publisher: { '@id': 'https://exchangeopslab.com/#organization' },
+  image: 'https://exchangeopslab.com/og-image.png'
+};
 ---
-<Base title="PowerShell Command Gallery: Exchange, Exchange Online, Active Directory and Entra Connect | ExchangeOpsLab" description="Copy-ready PowerShell commands for Exchange Server, Exchange Online, Active Directory and Microsoft Entra Connect administration.">
+<Base
+  title="PowerShell Gallery: Exchange, AD & Entra | ExchangeOpsLab"
+  description="Copy-ready PowerShell commands for Exchange Server, Exchange Online, Active Directory and Microsoft Entra Connect administration."
+  type="article"
+  publishedTime="2026-12-09"
+  modifiedTime="2026-12-09"
+  breadcrumbName="PowerShell Gallery"
+  schema={psSchema}
+>
   <main class="section soft">
     <div class="wrap">
       <article class="article gallery">

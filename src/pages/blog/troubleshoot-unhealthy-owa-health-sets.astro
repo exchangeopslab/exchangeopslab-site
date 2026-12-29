@@ -1,7 +1,18 @@
 ---
 import Base from '../../layouts/Base.astro';
+const articleSchema = {
+  '@type': 'TechArticle',
+  headline: 'Troubleshoot unhealthy Exchange OWA health sets',
+  description: 'A structured method to troubleshoot OWA, OWA.Proxy and OWA calendar health-set alerts in Exchange Server.',
+  url: 'https://exchangeopslab.com/blog/troubleshoot-unhealthy-owa-health-sets/',
+  datePublished: '2026-12-08',
+  dateModified: '2026-12-08',
+  author: { '@type': 'Person', name: 'Asad Ahmed', url: 'https://exchangeopslab.com/about/' },
+  publisher: { '@id': 'https://exchangeopslab.com/#organization' },
+  image: 'https://exchangeopslab.com/og-image.png'
+};
 ---
-<Base title="Troubleshoot Unhealthy Exchange OWA Health Sets | ExchangeOpsLab" description="A structured method to troubleshoot OWA, OWA.Proxy and OWA calendar health-set alerts in Exchange Server."><article class="article"><div class="eyebrow">Exchange Managed Availability</div><h1>Troubleshoot unhealthy Exchange OWA health sets</h1><p class="muted">By Asad Ahmed · Published 8 December 2026 · 10-minute read</p><div class="notice"><strong>Do not recycle first and investigate later.</strong> Capture the failing monitor, probe output, transition time and dependencies before restarting application pools or IIS.</div><p>OWA health alerts can be caused by the OWA application pool, proxy path, Active Directory, Information Store, monitoring mailbox, database availability or a transient recovery event. The monitor name identifies the correct diagnostic path.</p><h2>1. Identify the unhealthy monitor</h2><pre><code>{`$Server = 'EXCH-01'
+<Base title="Troubleshoot Unhealthy Exchange OWA Health Sets | ExchangeOpsLab" description="A structured method to troubleshoot OWA, OWA.Proxy and OWA calendar health-set alerts in Exchange Server." type="article" publishedTime="2026-12-08" modifiedTime="2026-12-08" schema={articleSchema}><article class="article"><div class="eyebrow">Exchange Managed Availability</div><h1>Troubleshoot unhealthy Exchange OWA health sets</h1><p class="muted">By Asad Ahmed · Published 8 December 2026 · 10-minute read</p><div class="notice"><strong>Do not recycle first and investigate later.</strong> Capture the failing monitor, probe output, transition time and dependencies before restarting application pools or IIS.</div><p>OWA health alerts can be caused by the OWA application pool, proxy path, Active Directory, Information Store, monitoring mailbox, database availability or a transient recovery event. The monitor name identifies the correct diagnostic path.</p><h2>1. Identify the unhealthy monitor</h2><pre><code>{`$Server = 'EXCH-01'
 
 Get-ServerHealth -Identity $Server |
   Where-Object AlertValue -ne 'Healthy' |
