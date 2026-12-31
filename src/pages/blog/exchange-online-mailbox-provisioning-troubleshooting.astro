@@ -69,7 +69,7 @@ const articleSchema = {
       <li>Step 4: Apply known hotfixes or update Exchange Online PowerShell module</li>
     </ul>
     <p>Remediation PowerShell commands (replace placeholder values as needed):</p>
-    <p><code>Get-Mailbox -SoftDeletedMailbox -Filter {UserPrincipalName -eq '&lt;UserPrincipalName&gt;'} | Remove-Mailbox -Confirm:$false</code></p>
+    <p><code>Get-Mailbox -SoftDeletedMailbox -Filter &#123;UserPrincipalName -eq '&lt;UserPrincipalName&gt;'&#125; | Remove-Mailbox -Confirm:$false</code></p>
     <p><code>New-EXOMailbox -UserPrincipalName &lt;UserPrincipalName&gt; -DisplayName '&lt;DisplayName&gt;' -Alias '&lt;Alias&gt;'</code></p>
     <p><code>Start-ADSyncSyncCycle -PolicyType Delta</code></p>
     <p><code>Update-Module -Name ExchangeOnlineManagement -Force</code></p>
@@ -82,19 +82,19 @@ const articleSchema = {
       <li>Use <code>Restore‑EXOMailbox</code> to revert to previous state</li>
     </ul>
     <p>Rollback commands:</p>
-    <p><code>Get-Mailbox -SoftDeletedMailbox -Filter {UserPrincipalName -eq '&lt;UserPrincipalName&gt;'} | Restore-Mailbox -Confirm:$false</code></p>
+    <p><code>Get-Mailbox -SoftDeletedMailbox -Filter &#123;UserPrincipalName -eq '&lt;UserPrincipalName&gt;'&#125; | Restore-Mailbox -Confirm:$false</code></p>
     <p><code>Set-User -Identity &lt;UserPrincipalName&gt; -RemoteRecipientType 'RemoteUserMailbox'</code></p>
 
     <h2>Post‑Change Validation and Monitoring</h2>
     <ul>
       <li>Confirm mailbox status changes to 'Active' in the admin portal</li>
       <li>Test mail flow with test messages from internal and external senders</li>
-      <li>Run health checks for provisioning latency over the next 24 hours</li>
+      <li>Run health checks for provisioning latency over the next 24 hours</li>
     </ul>
     <p>Validation PowerShell commands:</p>
     <p><code>Get-Mailbox -Identity &lt;UserPrincipalName&gt; | fl Name,RecipientTypeDetails,WhenCreated</code></p>
     <p><code>Test-Mailflow -Identity &lt;UserPrincipalName&gt; -TargetEmailAddress &lt;UserPrincipalName&gt;</code></p>
-    <p><code>Get-EXOMailboxProvisioningRequest -Identity &lt;UserPrincipalName&gt; | Where-Object {$_.Status -eq 'Completed'}</code></p>
+    <p><code>Get-EXOMailboxProvisioningRequest -Identity &lt;UserPrincipalName&gt; | Where-Object &#123;$_.Status -eq 'Completed'&#125;</code></p>
 
     <h2>Documentation, Reporting, and Escalation</h2>
     <ul>
@@ -112,7 +112,7 @@ const articleSchema = {
       <li>Successful execution of <code>Get-EXOMailboxProvisioningRequest</code> returning “Completed”</li>
       <li>Hybrid environment: DirSync status and HCW health checks passed</li>
       <li>Exchange Online PowerShell module up‑to‑date</li>
-      <li>Mail flow verification (internal & external test messages)</li>
+      <li>Mail flow verification (internal &amp; external test messages)</li>
     </ul>
 
     <h2>Official reference</h2>
