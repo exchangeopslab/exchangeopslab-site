@@ -1,0 +1,125 @@
+---
+import Base from '../../layouts/Base.astro';
+const articleSchema = {
+  '@type': 'TechArticle',
+  headline: 'How to Troubleshoot Exchange Online Mailbox Provisioning Failures',
+  description: 'Step-by-step guide for IT admins to diagnose and resolve Exchange Online mailbox provisioning errors and delays.',
+  url: 'https://exchangeopslab.com/blog/exchange-online-mailbox-provisioning-troubleshooting/',
+  datePublished: '2026-12-31',
+  dateModified: '2026-12-31',
+  author: { '@type': 'Person', name: 'Asad Ahmed', url: 'https://exchangeopslab.com/about/' },
+  publisher: { '@id': 'https://exchangeopslab.com/#organization' },
+  image: 'https://exchangeopslab.com/og-image.png'
+};
+---
+<Base
+  title="Exchange Online Mailbox Provisioning Troubleshooting | ExchangeOpsLab"
+  description="Step-by-step guide for IT admins to diagnose and resolve Exchange Online mailbox provisioning errors and delays."
+  type="article"
+  publishedTime="2026-12-31"
+  modifiedTime="2026-12-31"
+  schema={articleSchema}
+>
+  <article class="article">
+    <div class="eyebrow">Exchange Online</div>
+    <h1>How to Troubleshoot Exchange Online Mailbox Provisioning Failures</h1>
+    <p class="muted">By Asad Ahmed · Published 31 December 2026 · 15-minute read</p>
+
+    <p>Mailbox provisioning failures in Exchange Online can stall user onboarding, affect compliance, and generate support tickets. This guide walks you through a systematic diagnostic and remediation process, complete with PowerShell commands you can run directly from the Exchange Online PowerShell (EXO) module.</p>
+
+    <p>For a quick refresher on mail flow considerations, see our related guide <a href="/blog/hve-vs-microsoft-365-smtp-relay/">High Volume Email vs Microsoft 365 SMTP relay</a>.</p>
+
+    <h2>Prerequisites and Baseline Verification</h2>
+    <ul>
+      <li>Confirm the admin account has Exchange Administrator or Global Administrator role</li>
+      <li>Ensure the tenant is in a supported Exchange Online version and health status is Healthy</li>
+      <li>Validate network connectivity to Microsoft 365 endpoints (port 443, required URLs)</li>
+      <li>Document current provisioning latency metrics via the Service Health dashboard</li>
+    </ul>
+    <p>PowerShell commands you can run to gather baseline data:</p>
+    <p><code>Get-OrganizationConfig | Select-Object Name,ExchangeVersion</code></p>
+    <p><code>Get-MsolCompanyInformation | Format-List *</code></p>
+    <p><code>Test-NetConnection -ComputerName outlook.office365.com -Port 443</code></p>
+
+    <h2>Identify Provisioning Failure Symptoms</h2>
+    <ul>
+      <li>Mailbox creation returns error 5003, 5004, or 5502 in the admin portal</li>
+      <li>User cannot sign in to Outlook on Web; mailbox shows 'Provisioning' status</li>
+      <li>Provisioning logs in the Security &amp; Compliance Center show 'ProvisioningFailed' events</li>
+    </ul>
+
+    <h2>Read‑Only PowerShell Diagnostic Commands</h2>
+    <ul>
+      <li>Gather mailbox provisioning request details</li>
+      <li>Check Azure AD sync status if hybrid</li>
+      <li>Inspect Exchange Online audit logs for provisioning events</li>
+    </ul>
+    <p>Run the following read‑only commands (replace <code>&lt;UserPrincipalName&gt;</code> with the affected user’s UPN):</p>
+    <p><code>Get-Recipient -Identity &lt;UserPrincipalName&gt; -IncludeSoftDeletedRecipients</code></p>
+    <p><code>Get-User -Identity &lt;UserPrincipalName&gt; | fl WhenCreated,RecipientTypeDetails</code></p>
+    <p><code>Get-EXOMailboxProvisioningRequest -Identity &lt;UserPrincipalName&gt; | fl *</code></p>
+    <p><code>Get-AzureADUser -ObjectId &lt;UserPrincipalName&gt; | fl DirSyncEnabled,OnPremisesSyncEnabled</code></p>
+    <p><code>Search-UnifiedAuditLog -StartDate (Get-Date).AddDays(-1) -EndDate (Get-Date) -Operations 'CreateMailbox','ProvisionMailbox' -UserIds &lt;UserPrincipalName&gt; | Select-Object CreationTime,Operation,ResultStatus</code></p>
+
+    <h2>Controlled Remediation Steps</h2>
+    <ul>
+      <li>Step 1: Clear stale provisioning artifacts (soft‑deleted mailbox)</li>
+      <li>Step 2: Re‑trigger mailbox provisioning using <code>New‑EXOMailbox</code> or <code>Set‑User</code></li>
+      <li>Step 3: If hybrid, force a DirSync and run Hybrid Configuration Wizard checks</li>
+      <li>Step 4: Apply known hotfixes or update Exchange Online PowerShell module</li>
+    </ul>
+    <p>Remediation PowerShell commands (replace placeholder values as needed):</p>
+    <p><code>Get-Mailbox -SoftDeletedMailbox -Filter {UserPrincipalName -eq '&lt;UserPrincipalName&gt;'} | Remove-Mailbox -Confirm:$false</code></p>
+    <p><code>New-EXOMailbox -UserPrincipalName &lt;UserPrincipalName&gt; -DisplayName '&lt;DisplayName&gt;' -Alias '&lt;Alias&gt;'</code></p>
+    <p><code>Start-ADSyncSyncCycle -PolicyType Delta</code></p>
+    <p><code>Update-Module -Name ExchangeOnlineManagement -Force</code></p>
+    <p><code>Set-User -Identity &lt;UserPrincipalName&gt; -RemoteRecipientType 'MailUser'</code></p>
+
+    <h2>Rollback / Revert Procedures</h2>
+    <ul>
+      <li>If remediation fails, restore the original soft‑deleted mailbox</li>
+      <li>Document any attribute changes before they are applied</li>
+      <li>Use <code>Restore‑EXOMailbox</code> to revert to previous state</li>
+    </ul>
+    <p>Rollback commands:</p>
+    <p><code>Get-Mailbox -SoftDeletedMailbox -Filter {UserPrincipalName -eq '&lt;UserPrincipalName&gt;'} | Restore-Mailbox -Confirm:$false</code></p>
+    <p><code>Set-User -Identity &lt;UserPrincipalName&gt; -RemoteRecipientType 'RemoteUserMailbox'</code></p>
+
+    <h2>Post‑Change Validation and Monitoring</h2>
+    <ul>
+      <li>Confirm mailbox status changes to 'Active' in the admin portal</li>
+      <li>Test mail flow with test messages from internal and external senders</li>
+      <li>Run health checks for provisioning latency over the next 24 hours</li>
+    </ul>
+    <p>Validation PowerShell commands:</p>
+    <p><code>Get-Mailbox -Identity &lt;UserPrincipalName&gt; | fl Name,RecipientTypeDetails,WhenCreated</code></p>
+    <p><code>Test-Mailflow -Identity &lt;UserPrincipalName&gt; -TargetEmailAddress &lt;UserPrincipalName&gt;</code></p>
+    <p><code>Get-EXOMailboxProvisioningRequest -Identity &lt;UserPrincipalName&gt; | Where-Object {$_.Status -eq 'Completed'}</code></p>
+
+    <h2>Documentation, Reporting, and Escalation</h2>
+    <ul>
+      <li>Record timestamps, commands run, and outcomes in the change log</li>
+      <li>Create a ticket summary for Microsoft support if errors persist</li>
+      <li>Reference relevant Microsoft Learn topics for further guidance</li>
+    </ul>
+
+    <h2>Validation checklist</h2>
+    <ul>
+      <li>Admin role verification (Exchange Administrator / Global Administrator)</li>
+      <li>Tenant Exchange Online version health (Service Health “Healthy”)</li>
+      <li>Network connectivity to <code>outlook.office365.com</code> on port 443</li>
+      <li>Absence of soft‑deleted mailbox artifacts for the user</li>
+      <li>Successful execution of <code>Get-EXOMailboxProvisioningRequest</code> returning “Completed”</li>
+      <li>Hybrid environment: DirSync status and HCW health checks passed</li>
+      <li>Exchange Online PowerShell module up‑to‑date</li>
+      <li>Mail flow verification (internal & external test messages)</li>
+    </ul>
+
+    <h2>Official reference</h2>
+    <ul>
+      <li><a href="https://learn.microsoft.com/en-us/exchange/troubleshoot/mailbox-provisioning">Microsoft Learn: Troubleshoot mailbox provisioning</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/microsoft-365/enterprise/m365-service-health?view=o365-worldwide">Microsoft Learn: Service health in Microsoft 365</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/powershell/module/exchange/get-exomailboxprovisioningrequest?view=exchange-ps">Microsoft Learn: Get‑EXOMailboxProvisioningRequest PowerShell cmdlet</a></li>
+    </ul>
+  </article>
+</Base>
