@@ -1,23 +1,30 @@
 ---
 import Base from '../../layouts/Base.astro';
+
 const title = 'Exchange Server Autodiscover troubleshooting guide';
-const description = 'Step‑by‑step guide to diagnose and fix Exchange Autodiscover issues for on‑premises and hybrid environments.';
+const description = 'Step-by-step guide to diagnose and fix Exchange Autodiscover issues for on-premises and hybrid environments.';
 const publishDate = '2027-01-01';
 const readMinutes = 12;
-const autodiscoverSchema = [
-  {
-    '@type': 'TechArticle',
-    headline: title,
-    description,
-    url: 'https://exchangeopslab.com/blog/exchange-autodiscover-troubleshooting/',
-    datePublished: publishDate,
-    dateModified: publishDate,
-    author: { '@type': 'Person', name: 'Asad Ahmed', url: 'https://exchangeopslab.com/about/' },
-    publisher: { '@id': 'https://exchangeopslab.com/#organization' },
-    image: 'https://exchangeopslab.com/og-image.png'
-  }
-];
+
+const autodiscoverSchema = {
+  '@type': 'TechArticle',
+  headline: title,
+  description,
+  url: 'https://exchangeopslab.com/blog/exchange-autodiscover-troubleshooting/',
+  datePublished: publishDate,
+  dateModified: publishDate,
+  author: {
+    '@type': 'Person',
+    name: 'Asad Ahmed',
+    url: 'https://exchangeopslab.com/about/'
+  },
+  publisher: {
+    '@id': 'https://exchangeopslab.com/#organization'
+  },
+  image: 'https://exchangeopslab.com/og-image.png'
+};
 ---
+
 <Base
   title={title}
   description={description}
@@ -30,111 +37,84 @@ const autodiscoverSchema = [
   <main class="section">
     <article class="article article-wrap">
       <div class="eyebrow">Exchange Server</div>
+
       <h1>{title}</h1>
-      <p class="muted">By Asad Ahmed · Published {publishDate} · {readMinutes}-minute read</p>
+
+      <p class="muted">
+        By Asad Ahmed · Published {publishDate} · {readMinutes}-minute read
+      </p>
+
+      <p>
+        Autodiscover problems can prevent Outlook profile creation, generate
+        repeated credential prompts, break free/busy lookups, and cause clients
+        to connect to an unexpected Exchange endpoint. Effective troubleshooting
+        requires checking the client path from Active Directory service
+        connection points through DNS, HTTPS, certificates, load balancers, and
+        the Exchange Autodiscover virtual directory.
+      </p>
 
       <nav class="toc" aria-label="Article contents">
         <strong>In this guide</strong>
         <a href="#prerequisites">Prerequisites</a>
-        <a href="#readonly-baseline">Read‑Only Baseline Verification</a>
-        <a href="#dns-certificate">DNS & Certificate Validation</a>
-        <a href="#virtual-directory">Virtual Directory & Authentication Checks</a>
-        <a href="#remediation">Controlled Remediation Steps</a>
-        <a href="#rollback">Rollback Considerations</a>
-        <a href="#post-change">Post‑Change Validation</a>
-        <a href="#monitoring">Monitoring & Ongoing Health</a>
+        <a href="#capture-scope">Capture the failure scope</a>
+        <a href="#readonly-baseline">Read-only baseline verification</a>
+        <a href="#dns-certificate">DNS and certificate validation</a>
+        <a href="#virtual-directory">Virtual directory and authentication checks</a>
+        <a href="#hybrid">Hybrid Autodiscover checks</a>
+        <a href="#remediation">Controlled remediation</a>
+        <a href="#rollback">Rollback considerations</a>
+        <a href="#post-change">Post-change validation</a>
+        <a href="#monitoring">Monitoring and ongoing health</a>
         <a href="#checklist">Validation checklist</a>
       </nav>
 
-      <aside class="notice critical"><strong>Tip:</strong> For a quick DNS view, see our <a href="/blog/exchange-mail-flow-troubleshooting-powershell/">Mail‑flow troubleshooting guide</a> and <a href="/blog/exchange-certificate-renewal-checklist/">Certificate renewal checklist</a>.</aside>
+      <aside class="notice critical">
+        <strong>Production safety:</strong> Begin with read-only evidence
+        collection. Do not change DNS, Exchange URLs, IIS authentication,
+        certificates, load-balancer settings, or Outlook registry values until
+        you identify the endpoint selected by the affected client.
+      </aside>
+
+      <aside class="notice">
+        <strong>Related guides:</strong> For additional DNS and certificate
+        checks, see the
+        <a href="/blog/exchange-mail-flow-troubleshooting-powershell/">
+          Exchange mail-flow troubleshooting guide
+        </a>
+        and the
+        <a href="/blog/exchange-certificate-renewal-checklist/">
+          Exchange certificate renewal checklist
+        </a>.
+      </aside>
 
       <h2 id="prerequisites">Prerequisites</h2>
+
       <ul>
-        <li>Administrative access to Exchange Management Shell or a remote PowerShell session with the required role groups</li>
-        <li>Valid SSL certificate covering the Autodiscover endpoint</li>
-        <li>Read‑only access to DNS zone files (or ability to query them)</li>
-        <li>Backup of the current Autodiscover virtual‑directory configuration</li>
-      </ul>
-      <p>Export the current Autodiscover virtual‑directory configuration for rollback reference:</p>
-      <pre><code>Get-AutodiscoverVirtualDirectory | Export-Clixml -Path 'C:\Backup\AutodiscoverVD.xml'</code></pre>
-
-      <h2 id="readonly-baseline">Read‑Only Baseline Verification</h2>
-      <ul>
-        <li>Confirm the Autodiscover service is reachable over HTTPS</li>
-        <li>Validate DNS SRV and CNAME records</li>
-        <li>Inspect virtual‑directory URLs and authentication settings</li>
-        <li>Collect recent client‑side logs for error codes</li>
-      </ul>
-
-      <p>Test the internal Autodiscover URL from the Exchange server (read‑only):</p>
-      <pre><code>$cas = Get-ClientAccessService -Identity $env:COMPUTERNAME
-Invoke-WebRequest -Uri $cas.AutodiscoverInternalUrl -Method Head -SkipCertificateCheck -UseBasicParsing</code></pre>
-
-      <p>Show the Autodiscover URLs configured on the server:</p>
-      <pre><code>Get-ClientAccessService | Select-Object Name, AutodiscoverInternalUrl, AutodiscoverExternalUrl</code></pre>
-
-      <p>Display the DNS SRV record for Autodiscover (replace <yourdomain.com> with your actual domain):</p>
-      <pre><code>nslookup -type=SRV _autodiscover._tcp.<yourdomain.com></code></pre>
-
-      <p>Show the CNAME record that should point to the Autodiscover service:</p>
-      <pre><code>Resolve-DnsName -Name autodiscover.<yourdomain.com> -Type CNAME</code></pre>
-
-      <p>Collect recent Autodiscover‑related failures from the Application event log (EventID 1005):</p>
-      <pre><code>Get-WinEvent -LogName 'Application' -FilterXPath "*[@Level=2 and EventID=1005]" | Select-Object TimeCreated, Message -First 20</code></pre>
-
-      <h2 id="dns-certificate">DNS & Certificate Validation</h2>
-      <ul>
-        <li>External DNS must resolve to the correct Edge Transport or load‑balancer IP</li>
-        <li>Certificate SANs must include <code>autodiscover.<domain></code> and <code>mail.<domain></code></li>
-        <li>Certificate chain must be trusted by external clients</li>
+        <li>
+          Exchange Management Shell access with permission to read Exchange
+          organization and server configuration
+        </li>
+        <li>
+          Read access to internal and public DNS records
+        </li>
+        <li>
+          Access to the load balancer or reverse proxy configuration, if used
+        </li>
+        <li>
+          Access to the affected Outlook client or a controlled test workstation
+        </li>
+        <li>
+          A maintenance window and approved rollback plan before configuration
+          changes
+        </li>
+        <li>
+          A valid certificate covering the intended Exchange client-access
+          namespace
+        </li>
       </ul>
 
-      <p>Show the certificate(s) bound to the Autodiscover virtual directory:</p>
-      <pre><code>Get-ExchangeCertificate | Where-Object &#123; $_.Subject -like '*autodiscover*' &#125; | Format-List FriendlyName, Thumbprint, NotAfter</code></pre>
+      <p>
+        Create the backup directory before exporting the current configuration:
+      </p>
 
-      <p>Verify the thumbprint matches the IIS 443 binding:</p>
-      <pre><code>Get-Item 'IIS:\SslBindings\0.0.0.0!443' | Select-Object CertificateHash</code></pre>
-
-      <h2 id="virtual-directory">Virtual Directory & Authentication Checks</h2>
-      <ul>
-        <li>Autodiscover virtual directory should have the required authentication methods (Basic, Windows, OAuth) enabled</li>
-        <li>Internal URL must use the internal FQDN; external URL must use the public FQDN</li>
-        <li>Authentication settings must align with your client mix (Outlook, mobile, etc.)</li>
-      </ul>
-
-      <p>Retrieve detailed Autodiscover virtual‑directory settings (read‑only):</p>
-      <pre><code>Get-AutodiscoverVirtualDirectory | Format-List Name, InternalUrl, ExternalUrl, BasicAuthentication, WindowsAuthentication, OAuthAuthentication</code></pre>
-
-      <p>Confirm the IIS authentication modules are enabled for the Autodiscover site:</p>
-      <pre><code>Get-WebConfiguration -Filter '/system.webServer/security/authentication/*' -PSPath 'IIS:\Sites\Default Web Site\Autodiscover' | Select-Object -Property Name, Enabled</code></pre>
-
-      <h2 id="remediation">Controlled Remediation Steps</h2>
-      <ul>
-        <li>Apply one change at a time and verify before proceeding</li>
-        <li>Document the exact command, expected outcome, and observed result</li>
-        <li>Use <code>Set‑AutodiscoverVirtualDirectory</code> for URL adjustments</li>
-        <li>Restart IIS only when the change requires it</li>
-      </ul>
-
-      <p>Update the internal Autodiscover URL to match the internal FQDN (replace <domain> with your namespace):</p>
-      <pre><code>Set-AutodiscoverVirtualDirectory -Identity 'EXCH01Autodiscover (Default Web Site)' `
-  -InternalUrl 'https://autodiscover.<domain>.local/autodiscover/autodiscover.xml'</code></pre>
-
-      <p>Update the external Autodiscover URL to the public FQDN:</p>
-      <pre><code>Set-AutodiscoverVirtualDirectory -Identity 'EXCH01Autodiscover (Default Web Site)' `
-  -ExternalUrl 'https://autodiscover.<domain>.com/autodiscover/autodiscover.xml'</code></pre>
-
-      <p>Force an IIS reset after URL changes (read‑only confirmation first):</p>
-      <pre><code>iisreset /noforce</code></pre>
-
-      <h2 id="rollback">Rollback Considerations</h2>
-      <ul>
-        <li>Restore the previous URL values from the XML backup taken before modification</li>
-        <li>Re‑bind the original certificate if a new one was installed</li>
-        <li>Document any service restarts or IIS resets performed</li>
-      </ul>
-
-      <p>Restore the original Autodiscover URLs from the saved XML backup:</p>
-      <pre><code>$backup = Import-Clixml -Path 'C:\Backup\AutodiscoverVD.xml'
-Set-AutodiscoverVirtualDirectory -Identity $backup.Identity `
-  -InternalUrl $backup.InternalUrl `
+      <pre><code>New-Item -Path 'C:\Backup' -ItemType 
