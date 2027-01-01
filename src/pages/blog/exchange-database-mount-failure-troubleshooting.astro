@@ -1,0 +1,116 @@
+---
+import Base from '../../layouts/Base.astro';
+const title = 'Exchange Server database mount failure troubleshooting guide';
+const description = 'Step‑by‑step guide to diagnose and resolve Exchange Server database mount failures, covering ESEUTIL, log replay, and health checks for admins.';
+const articleSchema = {
+  '@type': 'TechArticle',
+  headline: title,
+  description,
+  url: 'https://exchangeopslab.com/blog/exchange-database-mount-failure-troubleshooting/',
+  datePublished: '2027-01-01',
+  dateModified: '2027-01-01',
+  author: { '@type': 'Person', name: 'Asad Ahmed', url: 'https://exchangeopslab.com/about/' },
+  publisher: { '@id': 'https://exchangeopslab.com/#organization' },
+  image: 'https://exchangeopslab.com/og-image.png'
+};
+---
+<Base
+  title={title}
+  description={description}
+  type="article"
+  publishedTime="2027-01-01"
+  modifiedTime="2027-01-01"
+  breadcrumbName="Exchange database mount failure troubleshooting"
+  schema={articleSchema}
+>
+  <main class="section">
+    <article class="article">
+      <p class="eyebrow">Exchange Server SE</p>
+      <h1>{title}</h1>
+      <p class="muted">By Asad Ahmed · Published 2027-01-01 · 12‑minute read</p>
+
+      <nav class="toc" aria-label="Article contents">
+        <strong>In this guide</strong>
+        <a href="#prereqs">Prerequisites &amp; Environment Checks</a>
+        <a href="#readonly">Read‑Only Verification of Mount Failure</a>
+        <a href="#log-replay">Log Replay &amp; Database Status Assessment</a>
+        <a href="#mh">ESEUTIL /MH – Database Health Check (Read‑Only)</a>
+        <a href="#repair">Controlled Repair – ESEUTIL /P</a>
+        <a href="#rollback">Rollback Considerations &amp; Alternative Recovery</a>
+        <a href="#post">Post‑Change Validation</a>
+        <a href="#related">Related guides</a>
+        <a href="#checklist">Validation checklist</a>
+      </nav>
+
+      <h2 id="prereqs">Prerequisites &amp; Environment Checks</h2>
+      <ul>
+        <li>Confirm you have local admin rights on the Exchange server</li>
+        <li>Ensure you have a recent, verified backup of the affected database</li>
+        <li>Check free disk space on DB and log volumes (minimum 10 GB)</li>
+        <li>Identify the server role (Mailbox, Client Access, etc.)</li>
+      </ul>
+      <pre><code>Get-ExchangeServer | Format-List Name,Roles
+Get-MailboxDatabase -Status | Format-Table Name,Mounted,AvailableNewMailboxSpace</code></pre>
+
+      <h2 id="readonly">Read‑Only Verification of Mount Failure</h2>
+      <ul>
+        <li>Capture the exact error from the Event Viewer (Event ID 2085)</li>
+        <li>Run diagnostic cmdlets in read‑only mode to avoid state changes</li>
+        <li>Document the Database GUID and Server name</li>
+      </ul>
+      <pre><code>Get-EventLog -LogName Application -Source MSExchangeIS -InstanceId 2085 -Newest 5 |
+    Select-Object TimeGenerated,Message
+
+Get-MailboxDatabaseCopyStatus -Server &lt;ServerName&gt; |
+    Where-Object &#123;$_.Database -eq '&lt;DatabaseName&gt;'&#125; |
+    Format-List</code></pre>
+
+      <h2 id="log-replay">Log Replay &amp; Database Status Assessment</h2>
+      <ul>
+        <li>Verify that log replay is not stuck</li>
+        <li>Check the queue depth of log files pending replay</li>
+        <li>Confirm the database is in a Dismounted state before proceeding</li>
+      </ul>
+      <pre><code>Get-MailboxDatabaseCopyStatus -Server &lt;ServerName&gt; |
+    Where-Object &#123;$_.Database -eq '&lt;DatabaseName&gt;'&#125; |
+    Select-Object DatabaseCopyName,ReplayQueueLength,ContentIndexState
+
+Get-MailboxDatabase -Identity '&lt;DatabaseName&gt;' | Format-List Name,Mounted</code></pre>
+
+      <h2 id="mh">ESEUTIL /MH – Database Health Check (Read‑Only)</h2>
+      <ul>
+        <li>Run ESEUTIL with the /MH switch to view header information and consistency flag</li>
+        <li>Do NOT use any repair switches at this stage</li>
+        <li>Record the Consistency Check value (Clean/Dirty)</li>
+      </ul>
+      <pre><code>eseutil /mh "C:\\Program Files\\Microsoft\\Exchange Server\\V15\\Mailbox\\&lt;Database&gt;.edb"</code></pre>
+
+      <h2 id="repair">Controlled Repair – ESEUTIL /P (If Consistency Check is Dirty)</h2>
+      <ul>
+        <li>Schedule a maintenance window and inform stakeholders</li>
+        <li>Stop the Microsoft Exchange Information Store service</li>
+        <li>Run ESEUTIL /P on the affected .edb file</li>
+        <li>Monitor the repair log for errors</li>
+      </ul>
+      <pre><code>Stop-Service MSExchangeIS -Force
+eseutil /p "C:\\Program Files\\Microsoft\\Exchange Server\\V15\\Mailbox\\&lt;Database&gt;.edb"
+Start-Service MSExchangeIS</code></pre>
+
+      <h2 id="rollback">Rollback Considerations &amp; Alternative Recovery</h2>
+      <ul>
+        <li>If ESEUTIL /P fails or produces corruption, revert to the latest full backup</li>
+        <li>Alternatively, mount a clean copy from another DAG member (if DAG enabled)</li>
+        <li>Document each step for audit compliance</li>
+      </ul>
+      <pre><code># Use your backup solution (e.g., Windows Server Backup) to restore the database file,
+# then mount it using Mount-Database.</code></pre>
+
+      <h2 id="post">Post‑Change Validation</h2>
+      <ul>
+        <li>Confirm the database mounts successfully without errors</li>
+        <li>Run health checks on mailbox databases and queues</li>
+        <li>Verify mail flow and client connectivity</li>
+        <li>Update monitoring dashboards with the new status</li>
+      </ul>
+      <pre><code>Mount-Database -Identity '&lt;Database&gt;'
+Get-MailboxDatabase -Identity '&lt;Database&gt;' | Format-List Name,Mounted
