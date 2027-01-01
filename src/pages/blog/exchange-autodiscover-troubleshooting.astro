@@ -37,84 +37,413 @@ const autodiscoverSchema = {
   <main class="section">
     <article class="article article-wrap">
       <div class="eyebrow">Exchange Server</div>
-
       <h1>{title}</h1>
-
-      <p class="muted">
-        By Asad Ahmed · Published {publishDate} · {readMinutes}-minute read
-      </p>
+      <p class="muted">By Asad Ahmed · Published {publishDate} · {readMinutes}-minute read</p>
 
       <p>
-        Autodiscover problems can prevent Outlook profile creation, generate
-        repeated credential prompts, break free/busy lookups, and cause clients
-        to connect to an unexpected Exchange endpoint. Effective troubleshooting
-        requires checking the client path from Active Directory service
-        connection points through DNS, HTTPS, certificates, load balancers, and
-        the Exchange Autodiscover virtual directory.
+        Autodiscover problems can prevent Outlook profile creation, generate repeated
+        credential prompts, break free/busy lookups, and cause clients to connect to
+        an unexpected Exchange endpoint. Troubleshoot the complete path from Active
+        Directory service connection points through DNS, HTTPS, certificates, load
+        balancers, IIS, and the Exchange Autodiscover application.
       </p>
 
       <nav class="toc" aria-label="Article contents">
         <strong>In this guide</strong>
         <a href="#prerequisites">Prerequisites</a>
-        <a href="#capture-scope">Capture the failure scope</a>
-        <a href="#readonly-baseline">Read-only baseline verification</a>
+        <a href="#scope">Capture the failure scope</a>
+        <a href="#baseline">Read-only baseline verification</a>
         <a href="#dns-certificate">DNS and certificate validation</a>
         <a href="#virtual-directory">Virtual directory and authentication checks</a>
         <a href="#hybrid">Hybrid Autodiscover checks</a>
         <a href="#remediation">Controlled remediation</a>
-        <a href="#rollback">Rollback considerations</a>
-        <a href="#post-change">Post-change validation</a>
-        <a href="#monitoring">Monitoring and ongoing health</a>
+        <a href="#rollback">Rollback</a>
+        <a href="#validation">Post-change validation</a>
+        <a href="#monitoring">Monitoring</a>
         <a href="#checklist">Validation checklist</a>
       </nav>
 
       <aside class="notice critical">
-        <strong>Production safety:</strong> Begin with read-only evidence
-        collection. Do not change DNS, Exchange URLs, IIS authentication,
-        certificates, load-balancer settings, or Outlook registry values until
-        you identify the endpoint selected by the affected client.
-      </aside>
-
-      <aside class="notice">
-        <strong>Related guides:</strong> For additional DNS and certificate
-        checks, see the
-        <a href="/blog/exchange-mail-flow-troubleshooting-powershell/">
-          Exchange mail-flow troubleshooting guide
-        </a>
-        and the
-        <a href="/blog/exchange-certificate-renewal-checklist/">
-          Exchange certificate renewal checklist
-        </a>.
+        <strong>Production safety:</strong> Begin with read-only evidence collection.
+        Do not change DNS, Exchange URLs, IIS authentication, certificates, or
+        load-balancer settings until you identify the endpoint selected by the client.
       </aside>
 
       <h2 id="prerequisites">Prerequisites</h2>
-
       <ul>
-        <li>
-          Exchange Management Shell access with permission to read Exchange
-          organization and server configuration
-        </li>
-        <li>
-          Read access to internal and public DNS records
-        </li>
-        <li>
-          Access to the load balancer or reverse proxy configuration, if used
-        </li>
-        <li>
-          Access to the affected Outlook client or a controlled test workstation
-        </li>
-        <li>
-          A maintenance window and approved rollback plan before configuration
-          changes
-        </li>
-        <li>
-          A valid certificate covering the intended Exchange client-access
-          namespace
-        </li>
+        <li>Exchange Management Shell access with the required Exchange role groups</li>
+        <li>Read access to internal and public DNS</li>
+        <li>Access to the load balancer or reverse proxy, if used</li>
+        <li>Access to an affected Outlook client or controlled test workstation</li>
+        <li>An approved change window and rollback plan before remediation</li>
+        <li>A valid certificate covering the intended Exchange namespace</li>
       </ul>
 
+      <p>Create the backup directory:</p>
+      <pre><code>New-Item `
+    -Path 'C:\Backup' `
+    -ItemType Directory `
+    -Force</code></pre>
+
+      <p>Export the current Autodiscover virtual-directory configuration:</p>
+      <pre><code>Get-AutodiscoverVirtualDirectory |
+    Export-Clixml `
+        -Path 'C:\Backup\AutodiscoverVirtualDirectory.xml'</code></pre>
+
+      <p>Export the current Client Access service configuration:</p>
+      <pre><code>Get-ClientAccessService |
+    Export-Clixml `
+        -Path 'C:\Backup\ClientAccessService.xml'</code></pre>
+
+      <p>Export the current Exchange certificate inventory:</p>
+      <pre><code>Get-ExchangeCertificate |
+    Select-Object `
+        FriendlyName,
+        Thumbprint,
+        Subject,
+        CertificateDomains,
+        Services,
+        Status,
+        NotAfter |
+    Export-Clixml `
+        -Path 'C:\Backup\ExchangeCertificates.xml'</code></pre>
+
+      <h2 id="scope">Capture the failure scope</h2>
+      <ul>
+        <li>Determine whether one user, one SMTP domain, one site, or all users are affected.</li>
+        <li>Compare internal, external, domain-joined, and non-domain-joined clients.</li>
+        <li>Test a new Outlook profile separately from an existing cached profile.</li>
+        <li>Record the time, client version, SMTP address, network, and exact error.</li>
+      </ul>
+
+      <h2 id="baseline">Read-only baseline verification</h2>
+
+      <p>Display the Autodiscover service connection point on every Exchange server:</p>
+      <pre><code>Get-ClientAccessService |
+    Format-Table `
+        Name,
+        AutoDiscoverServiceInternalUri `
+        -Auto</code></pre>
+
+      <p>Display the configuration for one Exchange server:</p>
+      <pre><code>Get-ClientAccessService `
+    -Identity &lt;ExchangeServerName&gt; |
+    Format-List `
+        Name,
+        AutoDiscoverServiceInternalUri</code></pre>
+
+      <p>Display the Autodiscover virtual-directory authentication configuration:</p>
+      <pre><code>Get-AutodiscoverVirtualDirectory |
+    Format-List `
+        Identity,
+        Server,
+        InternalAuthenticationMethods,
+        ExternalAuthenticationMethods,
+        BasicAuthentication,
+        WindowsAuthentication,
+        OAuthAuthentication</code></pre>
+
+      <p>Resolve the Autodiscover A record:</p>
+      <pre><code>Resolve-DnsName `
+    -Name autodiscover.&lt;YourDomain.com&gt; `
+    -Type A</code></pre>
+
+      <p>Check for an Autodiscover CNAME record:</p>
+      <pre><code>Resolve-DnsName `
+    -Name autodiscover.&lt;YourDomain.com&gt; `
+    -Type CNAME `
+    -ErrorAction SilentlyContinue</code></pre>
+
+      <p>Check for an Autodiscover SRV record:</p>
+      <pre><code>Resolve-DnsName `
+    -Name _autodiscover._tcp.&lt;YourDomain.com&gt; `
+    -Type SRV `
+    -ErrorAction SilentlyContinue</code></pre>
+
+      <p>Test HTTPS connectivity:</p>
+      <pre><code>Test-NetConnection `
+    -ComputerName autodiscover.&lt;YourDomain.com&gt; `
+    -Port 443</code></pre>
+
+      <p>Test the HTTPS endpoint without suppressing certificate validation:</p>
+      <pre><code>try &#123;
+    Invoke-WebRequest `
+        -Uri 'https://autodiscover.&lt;YourDomain.com&gt;/autodiscover/autodiscover.xml' `
+        -Method Get `
+        -UseBasicParsing `
+        -ErrorAction Stop
+&#125;
+catch &#123;
+    $_.Exception.Message
+
+    if ($_.Exception.Response) &#123;
+        $_.Exception.Response.StatusCode.value__
+        $_.Exception.Response.StatusDescription
+    &#125;
+&#125;</code></pre>
+
+      <h2 id="dns-certificate">DNS and certificate validation</h2>
+      <ul>
+        <li>The hostname must resolve to the intended Exchange HTTPS path.</li>
+        <li>Do not point Autodiscover HTTPS directly to an Edge Transport server.</li>
+        <li>The certificate must be trusted, valid, and include the intended hostname.</li>
+        <li>The load balancer must present the expected certificate on TCP 443.</li>
+      </ul>
+
+      <p>Display certificates enabled for IIS:</p>
+      <pre><code>Get-ExchangeCertificate |
+    Where-Object &#123;$_.Services -match 'IIS'&#125; |
+    Format-List `
+        FriendlyName,
+        Thumbprint,
+        Subject,
+        CertificateDomains,
+        Services,
+        Status,
+        NotAfter</code></pre>
+
+      <p>Find certificates containing the Autodiscover hostname:</p>
+      <pre><code>Get-ExchangeCertificate |
+    Where-Object &#123;
+        $_.CertificateDomains -contains 'autodiscover.&lt;YourDomain.com&gt;'
+    &#125; |
+    Format-List `
+        FriendlyName,
+        Thumbprint,
+        CertificateDomains,
+        Services,
+        Status,
+        NotAfter</code></pre>
+
+      <p>Calculate certificate expiry:</p>
+      <pre><code>Get-ExchangeCertificate |
+    Select-Object `
+        FriendlyName,
+        Thumbprint,
+        Status,
+        NotAfter,
+        @&#123;
+            Name = 'DaysRemaining'
+            Expression = &#123;($_.NotAfter - (Get-Date)).Days&#125;
+        &#125; |
+    Sort-Object DaysRemaining |
+    Format-Table -Auto</code></pre>
+
+      <h2 id="virtual-directory">Virtual directory and authentication checks</h2>
+
+      <p>Inspect IIS authentication for the front-end Autodiscover application:</p>
+      <pre><code>Import-Module WebAdministration
+
+Get-WebConfiguration `
+    -Filter '/system.webServer/security/authentication/*' `
+    -PSPath 'IIS:\Sites\Default Web Site\Autodiscover' |
+    Select-Object `
+        Name,
+        Enabled</code></pre>
+
+      <p>Confirm the Autodiscover application pool state:</p>
+      <pre><code>Import-Module WebAdministration
+
+Get-WebAppPoolState `
+    -Name 'MSExchangeAutodiscoverAppPool'</code></pre>
+
+      <p>Check Autodiscover health monitors:</p>
+      <pre><code>Get-ServerHealth `
+    -Identity &lt;ExchangeServerName&gt; |
+    Where-Object &#123;
+        $_.HealthSetName -match 'Autodiscover' -or
+        $_.Name -match 'Autodiscover'
+    &#125; |
+    Format-Table `
+        HealthSetName,
+        Name,
+        AlertValue,
+        TargetResource `
+        -Auto</code></pre>
+
+      <h2 id="hybrid">Hybrid Autodiscover checks</h2>
+
+      <p>Inspect intra-organization connectors:</p>
+      <pre><code>Get-IntraOrganizationConnector |
+    Format-List `
+        Name,
+        Enabled,
+        DiscoveryEndpoint,
+        TargetAddressDomains</code></pre>
+
+      <p>Inspect organization relationships:</p>
+      <pre><code>Get-OrganizationRelationship |
+    Format-List `
+        Name,
+        Enabled,
+        DomainNames,
+        TargetAutodiscoverEpr,
+        TargetSharingEpr,
+        FreeBusyAccessEnabled,
+        FreeBusyAccessLevel</code></pre>
+
       <p>
-        Create the backup directory before exporting the current configuration:
+        If the Hybrid Configuration Wizard manages the endpoint, use the current
+        Hybrid Configuration Wizard instead of setting an arbitrary endpoint.
       </p>
 
-      <pre><code>New-Item -Path 'C:\Backup' -ItemType 
+      <h2 id="remediation">Controlled remediation</h2>
+
+      <h3>Correct the internal Autodiscover SCP</h3>
+      <p>Preview the change:</p>
+      <pre><code>Set-ClientAccessService `
+    -Identity &lt;ExchangeServerName&gt; `
+    -AutoDiscoverServiceInternalUri 'https://autodiscover.&lt;YourDomain.com&gt;/Autodiscover/Autodiscover.xml' `
+    -WhatIf</code></pre>
+
+      <p>Apply the approved change:</p>
+      <pre><code>Set-ClientAccessService `
+    -Identity &lt;ExchangeServerName&gt; `
+    -AutoDiscoverServiceInternalUri 'https://autodiscover.&lt;YourDomain.com&gt;/Autodiscover/Autodiscover.xml'</code></pre>
+
+      <p>Verify the configured value:</p>
+      <pre><code>Get-ClientAccessService `
+    -Identity &lt;ExchangeServerName&gt; |
+    Format-List `
+        Name,
+        AutoDiscoverServiceInternalUri</code></pre>
+
+      <h3>Assign the approved IIS certificate</h3>
+      <p>Preview the certificate assignment:</p>
+      <pre><code>Enable-ExchangeCertificate `
+    -Thumbprint &lt;CertificateThumbprint&gt; `
+    -Services IIS `
+    -WhatIf</code></pre>
+
+      <p>Apply the approved certificate assignment:</p>
+      <pre><code>Enable-ExchangeCertificate `
+    -Thumbprint &lt;CertificateThumbprint&gt; `
+    -Services IIS</code></pre>
+
+      <h3>Recycle only the affected application pool</h3>
+      <p>Use this only during an approved window and only after collecting evidence:</p>
+      <pre><code>Import-Module WebAdministration
+
+Restart-WebAppPool `
+    -Name 'MSExchangeAutodiscoverAppPool'</code></pre>
+
+      <h2 id="rollback">Rollback</h2>
+
+      <p>Restore the original SCP value from the backup:</p>
+      <pre><code>$backup = Import-Clixml `
+    -Path 'C:\Backup\ClientAccessService.xml'
+
+$original = $backup |
+    Where-Object &#123;
+        $_.Name -eq '&lt;ExchangeServerName&gt;'
+    &#125;
+
+Set-ClientAccessService `
+    -Identity $original.Name `
+    -AutoDiscoverServiceInternalUri $original.AutoDiscoverServiceInternalUri</code></pre>
+
+      <p>Restore the original IIS certificate if required:</p>
+      <pre><code>Enable-ExchangeCertificate `
+    -Thumbprint &lt;OriginalCertificateThumbprint&gt; `
+    -Services IIS</code></pre>
+
+      <h2 id="validation">Post-change validation</h2>
+
+      <p>Confirm the SCP on all Exchange servers:</p>
+      <pre><code>Get-ClientAccessService |
+    Format-Table `
+        Name,
+        AutoDiscoverServiceInternalUri `
+        -Auto</code></pre>
+
+      <p>Repeat DNS validation:</p>
+      <pre><code>Resolve-DnsName `
+    -Name autodiscover.&lt;YourDomain.com&gt; `
+    -Type A</code></pre>
+
+      <p>Repeat TCP 443 validation:</p>
+      <pre><code>Test-NetConnection `
+    -ComputerName autodiscover.&lt;YourDomain.com&gt; `
+    -Port 443</code></pre>
+
+      <p>Complete client testing:</p>
+      <ul>
+        <li>Create a controlled Outlook profile.</li>
+        <li>Confirm that no unexpected credential prompt appears.</li>
+        <li>Confirm mailbox connectivity and the expected endpoint.</li>
+        <li>Verify free/busy and shared mailbox access.</li>
+        <li>Repeat the test internally and externally.</li>
+      </ul>
+
+      <h2 id="monitoring">Monitoring</h2>
+
+      <p>Review unhealthy Exchange monitors:</p>
+      <pre><code>Get-ServerHealth `
+    -Identity &lt;ExchangeServerName&gt; |
+    Where-Object &#123;$_.AlertValue -ne 'Healthy'&#125; |
+    Sort-Object `
+        HealthSetName,
+        Name |
+    Format-Table `
+        HealthSetName,
+        Name,
+        AlertValue,
+        TargetResource `
+        -Auto</code></pre>
+
+      <p>Review recent Exchange application errors:</p>
+      <pre><code>Get-WinEvent -FilterHashtable @&#123;
+    LogName = 'Application'
+    Level = 2
+    StartTime = (Get-Date).AddHours(-4)
+&#125; -ErrorAction SilentlyContinue |
+    Where-Object &#123;$_.ProviderName -like 'MSExchange*'&#125; |
+    Select-Object `
+        TimeCreated,
+        ProviderName,
+        Id,
+        Message |
+    Format-List</code></pre>
+
+      <h2 id="checklist">Validation checklist</h2>
+      <ul>
+        <li>The affected users, locations, clients, and SMTP domains are documented.</li>
+        <li>The intended Autodiscover namespace is confirmed.</li>
+        <li>Internal and public DNS return the intended endpoint.</li>
+        <li>TCP 443 is reachable from the required networks.</li>
+        <li>The TLS certificate is trusted, valid, and includes the hostname.</li>
+        <li>The load balancer presents the expected certificate.</li>
+        <li>The Active Directory SCP contains the intended HTTPS URL.</li>
+        <li>The virtual-directory authentication settings are documented.</li>
+        <li>Autodiscover Managed Availability monitors are healthy.</li>
+        <li>Hybrid discovery endpoints resolve publicly when required.</li>
+        <li>A controlled Outlook profile test succeeds.</li>
+        <li>The original configuration and rollback values are retained.</li>
+      </ul>
+
+      <h2>Official references</h2>
+      <ul>
+        <li>
+          <a href="https://learn.microsoft.com/en-us/troubleshoot/exchange/outlook-issues/issues-when-using-autodiscover-service">
+            Microsoft Learn: Issues when using the Autodiscover service
+          </a>
+        </li>
+        <li>
+          <a href="https://learn.microsoft.com/en-us/exchange/architecture/client-access/autodiscover">
+            Microsoft Learn: Autodiscover service in Exchange Server
+          </a>
+        </li>
+        <li>
+          <a href="https://learn.microsoft.com/en-us/exchange/architecture/client-access/certificates">
+            Microsoft Learn: Digital certificates and encryption in Exchange Server
+          </a>
+        </li>
+        <li>
+          <a href="https://learn.microsoft.com/en-us/exchange/hybrid-deployment/hybrid-deployment">
+            Microsoft Learn: Exchange hybrid deployments
+          </a>
+        </li>
+      </ul>
+    </article>
+  </main>
+</Base>
