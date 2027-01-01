@@ -3,6 +3,14 @@ import Base from '../../layouts/Base.astro';
 
 const guides = [
   {
+    group: 'exo-ad',
+    category: 'Exchange Online',
+    pill: 'pill--exo',
+    title: 'Exchange Online mailbox provisioning troubleshooting',
+    desc: 'Diagnose and resolve mailbox provisioning failures, soft-deleted conflicts and sync delays with PowerShell.',
+    href: '/blog/exchange-online-mailbox-provisioning-troubleshooting/'
+  },
+  {
     group: 'exchange',
     category: 'Exchange Server SE',
     pill: 'pill--exchange',
@@ -143,15 +151,11 @@ const collectionSchema = {
   }
 };
 ---
-<Base
-  title="Technical Guides | ExchangeOpsLab"
-  description="Practical Exchange Server, Exchange Online, Active Directory, Microsoft Entra Connect, hybrid identity, PowerShell and email security guides."
-  schema={collectionSchema}
->
+
   <main class="section soft">
     <div class="wrap">
       <div class="section-head">
-        <div class="eyebrow">Knowledge library · 13 guides + command gallery</div>
+        <div class="eyebrow">Knowledge library · 14 guides + command gallery</div>
         <h1>Technical guides</h1>
         <p>Practical procedures for Exchange Server, Exchange Online, Active Directory, Microsoft Entra Connect, hybrid mail flow, PowerShell and email security.</p>
       </div>
