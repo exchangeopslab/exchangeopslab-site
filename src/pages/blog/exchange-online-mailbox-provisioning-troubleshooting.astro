@@ -1,125 +1,512 @@
 ---
 import Base from '../../layouts/Base.astro';
+
 const articleSchema = {
   '@type': 'TechArticle',
   headline: 'How to Troubleshoot Exchange Online Mailbox Provisioning Failures',
-  description: 'Step-by-step guide for IT admins to diagnose and resolve Exchange Online mailbox provisioning errors and delays.',
+  description: 'Step-by-step guide for IT admins to diagnose Exchange Online mailbox provisioning errors, licensing problems, recipient conflicts, and hybrid synchronization issues.',
   url: 'https://exchangeopslab.com/blog/exchange-online-mailbox-provisioning-troubleshooting/',
   datePublished: '2026-12-31',
-  dateModified: '2026-12-31',
-  author: { '@type': 'Person', name: 'Asad Ahmed', url: 'https://exchangeopslab.com/about/' },
-  publisher: { '@id': 'https://exchangeopslab.com/#organization' },
+  dateModified: '2027-01-01',
+  author: {
+    '@type': 'Person',
+    name: 'Asad Ahmed',
+    url: 'https://exchangeopslab.com/about/'
+  },
+  publisher: {
+    '@id': 'https://exchangeopslab.com/#organization'
+  },
   image: 'https://exchangeopslab.com/og-image.png'
 };
 ---
+
 <Base
   title="Exchange Online Mailbox Provisioning Troubleshooting | ExchangeOpsLab"
-  description="Step-by-step guide for IT admins to diagnose and resolve Exchange Online mailbox provisioning errors and delays."
+  description="Step-by-step guide for IT admins to diagnose Exchange Online mailbox provisioning errors, licensing problems, recipient conflicts, and hybrid synchronization issues."
   type="article"
   publishedTime="2026-12-31"
-  modifiedTime="2026-12-31"
+  modifiedTime="2027-01-01"
   schema={articleSchema}
 >
   <article class="article">
     <div class="eyebrow">Exchange Online</div>
+
     <h1>How to Troubleshoot Exchange Online Mailbox Provisioning Failures</h1>
-    <p class="muted">By Asad Ahmed · Published 31 December 2026 · 15-minute read</p>
 
-    <p>Mailbox provisioning failures in Exchange Online can stall user onboarding, affect compliance, and generate support tickets. This guide walks you through a systematic diagnostic and remediation process, complete with PowerShell commands you can run directly from the Exchange Online PowerShell (EXO) module.</p>
+    <p class="muted">
+      By Asad Ahmed · Published 31 December 2026 · Updated 1 January 2027 ·
+      15-minute read
+    </p>
 
-    <p>For a quick refresher on mail flow considerations, see our related guide <a href="/blog/hve-vs-microsoft-365-smtp-relay/">High Volume Email vs Microsoft 365 SMTP relay</a>.</p>
+    <p>
+      Exchange Online mailbox provisioning failures can delay user onboarding
+      and leave an account without a usable mailbox even though it appears in
+      Microsoft Entra ID. The cause is usually an Exchange Online licensing
+      problem, a conflicting recipient, a directory synchronization issue, or
+      an incorrectly configured remote mailbox in a hybrid environment.
+    </p>
 
-    <h2>Prerequisites and Baseline Verification</h2>
+    <p>
+      Microsoft states that mailbox provisioning normally takes less than
+      30 minutes but can take up to 24 hours in some situations. Before changing
+      recipient attributes, confirm how the identity is managed and collect
+      read-only evidence from Microsoft Graph, Exchange Online, and, for hybrid
+      identities, the on-premises Exchange organization.
+    </p>
+
+    <div class="callout">
+      <strong>Production safety:</strong> Begin with the read-only commands in
+      this guide. Do not permanently remove a soft-deleted mailbox, clear
+      previous mailbox information, or edit Exchange attributes directly in
+      Active Directory unless Microsoft Support or a documented recovery
+      procedure confirms that the action is appropriate.
+    </div>
+
+    <p>
+      For related mail-flow considerations, see
+      <a href="/blog/hve-vs-microsoft-365-smtp-relay/">
+        High Volume Email vs Microsoft 365 SMTP relay
+      </a>.
+    </p>
+
+    <h2>Understand the provisioning path</h2>
+
+    <p>
+      First determine whether the affected identity is cloud-only or
+      synchronized from on-premises Active Directory. The correct remediation
+      depends on the source of authority.
+    </p>
+
     <ul>
-      <li>Confirm the admin account has Exchange Administrator or Global Administrator role</li>
-      <li>Ensure the tenant is in a supported Exchange Online version and health status is Healthy</li>
-      <li>Validate network connectivity to Microsoft 365 endpoints (port 443, required URLs)</li>
-      <li>Document current provisioning latency metrics via the Service Health dashboard</li>
+      <li>
+        <strong>Cloud-only account:</strong> The account is created directly in
+        Microsoft Entra ID. A mailbox is normally provisioned after an eligible
+        Exchange Online service plan is assigned and enabled.
+      </li>
+      <li>
+        <strong>Directory-synchronized account:</strong> The account originates
+        in on-premises Active Directory and is synchronized using Microsoft
+        Entra Connect or Cloud Sync.
+      </li>
+      <li>
+        <strong>Exchange hybrid account:</strong> The on-premises Exchange
+        organization normally controls the remote mailbox attributes that are
+        synchronized to Exchange Online.
+      </li>
     </ul>
-    <p>PowerShell commands you can run to gather baseline data:</p>
-    <p><code>Get-OrganizationConfig | Select-Object Name,ExchangeVersion</code></p>
-    <p><code>Get-MsolCompanyInformation | Format-List *</code></p>
-    <p><code>Test-NetConnection -ComputerName outlook.office365.com -Port 443</code></p>
 
-    <h2>Identify Provisioning Failure Symptoms</h2>
+    <h2>Prerequisites</h2>
+
     <ul>
-      <li>Mailbox creation returns error 5003, 5004, or 5502 in the admin portal</li>
-      <li>User cannot sign in to Outlook on Web; mailbox shows 'Provisioning' status</li>
-      <li>Provisioning logs in the Security &amp; Compliance Center show 'ProvisioningFailed' events</li>
+      <li>
+        Exchange Administrator or Global Administrator access for Exchange
+        Online diagnostics
+      </li>
+      <li>
+        Permission to read users and license details through Microsoft Graph
+      </li>
+      <li>
+        Exchange Online PowerShell V3 module installed
+      </li>
+      <li>
+        Microsoft Graph PowerShell SDK installed
+      </li>
+      <li>
+        Access to the on-premises Exchange Management Shell for hybrid
+        recipients
+      </li>
+      <li>
+        Access to Microsoft 365 Service Health and the support diagnostics
+      </li>
     </ul>
 
-    <h2>Read‑Only PowerShell Diagnostic Commands</h2>
-    <ul>
-      <li>Gather mailbox provisioning request details</li>
-      <li>Check Azure AD sync status if hybrid</li>
-      <li>Inspect Exchange Online audit logs for provisioning events</li>
-    </ul>
-    <p>Run the following read‑only commands (replace <code>&lt;UserPrincipalName&gt;</code> with the affected user’s UPN):</p>
-    <p><code>Get-Recipient -Identity &lt;UserPrincipalName&gt; -IncludeSoftDeletedRecipients</code></p>
-    <p><code>Get-User -Identity &lt;UserPrincipalName&gt; | fl WhenCreated,RecipientTypeDetails</code></p>
-    <p><code>Get-EXOMailboxProvisioningRequest -Identity &lt;UserPrincipalName&gt; | fl *</code></p>
-    <p><code>Get-AzureADUser -ObjectId &lt;UserPrincipalName&gt; | fl DirSyncEnabled,OnPremisesSyncEnabled</code></p>
-    <p><code>Search-UnifiedAuditLog -StartDate (Get-Date).AddDays(-1) -EndDate (Get-Date) -Operations 'CreateMailbox','ProvisionMailbox' -UserIds &lt;UserPrincipalName&gt; | Select-Object CreationTime,Operation,ResultStatus</code></p>
+    <h2>Connect to Microsoft Graph and Exchange Online</h2>
 
-    <h2>Controlled Remediation Steps</h2>
-    <ul>
-      <li>Step 1: Clear stale provisioning artifacts (soft‑deleted mailbox)</li>
-      <li>Step 2: Re‑trigger mailbox provisioning using <code>New‑EXOMailbox</code> or <code>Set‑User</code></li>
-      <li>Step 3: If hybrid, force a DirSync and run Hybrid Configuration Wizard checks</li>
-      <li>Step 4: Apply known hotfixes or update Exchange Online PowerShell module</li>
-    </ul>
-    <p>Remediation PowerShell commands (replace placeholder values as needed):</p>
-    <p><code>Get-Mailbox -SoftDeletedMailbox -Filter &#123;UserPrincipalName -eq '&lt;UserPrincipalName&gt;'&#125; | Remove-Mailbox -Confirm:$false</code></p>
-    <p><code>New-EXOMailbox -UserPrincipalName &lt;UserPrincipalName&gt; -DisplayName '&lt;DisplayName&gt;' -Alias '&lt;Alias&gt;'</code></p>
-    <p><code>Start-ADSyncSyncCycle -PolicyType Delta</code></p>
-    <p><code>Update-Module -Name ExchangeOnlineManagement -Force</code></p>
-    <p><code>Set-User -Identity &lt;UserPrincipalName&gt; -RemoteRecipientType 'MailUser'</code></p>
+    <p>
+      Use Microsoft Graph to inspect the user and assigned service plans. Use
+      Exchange Online PowerShell to inspect recipient and mailbox objects.
+    </p>
 
-    <h2>Rollback / Revert Procedures</h2>
-    <ul>
-      <li>If remediation fails, restore the original soft‑deleted mailbox</li>
-      <li>Document any attribute changes before they are applied</li>
-      <li>Use <code>Restore‑EXOMailbox</code> to revert to previous state</li>
-    </ul>
-    <p>Rollback commands:</p>
-    <p><code>Get-Mailbox -SoftDeletedMailbox -Filter &#123;UserPrincipalName -eq '&lt;UserPrincipalName&gt;'&#125; | Restore-Mailbox -Confirm:$false</code></p>
-    <p><code>Set-User -Identity &lt;UserPrincipalName&gt; -RemoteRecipientType 'RemoteUserMailbox'</code></p>
+    <pre><code>Connect-MgGraph -Scopes "User.Read.All","Organization.Read.All"</code></pre>
 
-    <h2>Post‑Change Validation and Monitoring</h2>
-    <ul>
-      <li>Confirm mailbox status changes to 'Active' in the admin portal</li>
-      <li>Test mail flow with test messages from internal and external senders</li>
-      <li>Run health checks for provisioning latency over the next 24 hours</li>
-    </ul>
-    <p>Validation PowerShell commands:</p>
-    <p><code>Get-Mailbox -Identity &lt;UserPrincipalName&gt; | fl Name,RecipientTypeDetails,WhenCreated</code></p>
-    <p><code>Test-Mailflow -Identity &lt;UserPrincipalName&gt; -TargetEmailAddress &lt;UserPrincipalName&gt;</code></p>
-    <p><code>Get-EXOMailboxProvisioningRequest -Identity &lt;UserPrincipalName&gt; | Where-Object &#123;$_.Status -eq 'Completed'&#125;</code></p>
+    <pre><code>Connect-ExchangeOnline</code></pre>
 
-    <h2>Documentation, Reporting, and Escalation</h2>
+    <p>Confirm the active Microsoft Graph context:</p>
+
+    <pre><code>Get-MgContext |
+    Format-List Account,TenantId,Scopes</code></pre>
+
+    <h2>Step 1: Verify the Microsoft Entra ID user</h2>
+
+    <p>
+      Confirm that the user exists, is enabled, and has the expected user
+      principal name and synchronization state.
+    </p>
+
+    <pre><code>Get-MgUser -UserId &lt;UserPrincipalName&gt; `
+    -Property Id,DisplayName,UserPrincipalName,AccountEnabled,UserType,OnPremisesSyncEnabled |
+    Format-List Id,DisplayName,UserPrincipalName,AccountEnabled,UserType,OnPremisesSyncEnabled</code></pre>
+
+    <p>Interpret the most important properties:</p>
+
     <ul>
-      <li>Record timestamps, commands run, and outcomes in the change log</li>
-      <li>Create a ticket summary for Microsoft support if errors persist</li>
-      <li>Reference relevant Microsoft Learn topics for further guidance</li>
+      <li>
+        <code>AccountEnabled</code> should normally be <code>True</code>.
+      </li>
+      <li>
+        <code>UserType</code> should normally be <code>Member</code> for an
+        internal mailbox user.
+      </li>
+      <li>
+        <code>OnPremisesSyncEnabled</code> identifies whether the object is
+        synchronized from an on-premises directory.
+      </li>
+    </ul>
+
+    <h2>Step 2: Verify the Exchange Online service plan</h2>
+
+    <p>
+      A Microsoft 365 product license can be assigned while its Exchange Online
+      service plan is disabled or in an error state. Inspect the complete
+      license and service-plan details.
+    </p>
+
+    <pre><code>Get-MgUserLicenseDetail -UserId &lt;UserPrincipalName&gt; |
+    Select-Object SkuPartNumber,SkuId</code></pre>
+
+    <pre><code>(Get-MgUserLicenseDetail -UserId &lt;UserPrincipalName&gt; `
+    -Property SkuPartNumber,ServicePlans).ServicePlans |
+    Where-Object &#123;$_.ServicePlanName -like 'EXCHANGE*'&#125; |
+    Format-Table ServicePlanName,ProvisioningStatus,AppliesTo -Auto</code></pre>
+
+    <p>
+      Confirm that an Exchange Online service plan is present and review its
+      <code>ProvisioningStatus</code>. A missing, disabled, or error-state
+      Exchange service plan can prevent mailbox provisioning.
+    </p>
+
+    <p>
+      If group-based licensing is used, also inspect the license-assignment
+      state. This can reveal dependency, usage-location, uniqueness, or capacity
+      errors.
+    </p>
+
+    <pre><code>Get-MgUser -UserId &lt;UserPrincipalName&gt; `
+    -Property DisplayName,UserPrincipalName,LicenseAssignmentStates |
+    Select-Object DisplayName,UserPrincipalName `
+        -ExpandProperty LicenseAssignmentStates</code></pre>
+
+    <h2>Step 3: Check whether Exchange Online has a recipient</h2>
+
+    <p>
+      A recipient can exist in Exchange Online before a usable mailbox has been
+      provisioned. Check the recipient type and the addresses associated with
+      the object.
+    </p>
+
+    <pre><code>Get-EXORecipient -Identity &lt;UserPrincipalName&gt; `
+    -Properties RecipientType,RecipientTypeDetails,PrimarySmtpAddress,EmailAddresses,ExternalDirectoryObjectId |
+    Format-List DisplayName,RecipientType,RecipientTypeDetails,PrimarySmtpAddress,EmailAddresses,ExternalDirectoryObjectId</code></pre>
+
+    <p>
+      If the command returns an object, record
+      <code>RecipientType</code> and <code>RecipientTypeDetails</code>. A
+      <code>MailUser</code>, contact, group, or unexpected recipient type can
+      explain why a new user mailbox was not created.
+    </p>
+
+    <h2>Step 4: Check for an active mailbox</h2>
+
+    <p>
+      Use <code>Get-EXOMailbox</code> to determine whether an active mailbox
+      exists.
+    </p>
+
+    <pre><code>Get-EXOMailbox -Identity &lt;UserPrincipalName&gt; `
+    -Properties DisplayName,PrimarySmtpAddress,RecipientTypeDetails,ExchangeGuid,ExternalDirectoryObjectId |
+    Format-List DisplayName,PrimarySmtpAddress,RecipientTypeDetails,ExchangeGuid,ExternalDirectoryObjectId</code></pre>
+
+    <p>
+      If this command returns the expected mailbox, provisioning is complete
+      and the investigation should move to sign-in, client access, address-list
+      visibility, or mail-flow troubleshooting.
+    </p>
+
+    <h2>Step 5: Check for a soft-deleted mailbox</h2>
+
+    <p>
+      A previous mailbox can remain in the soft-deleted mailbox container after
+      license removal, user deletion, or a failed identity change. Perform this
+      check without deleting anything.
+    </p>
+
+    <pre><code>Get-EXOMailbox -SoftDeletedMailbox `
+    -Properties DisplayName,UserPrincipalName,PrimarySmtpAddress,ExchangeGuid,ExternalDirectoryObjectId |
+    Where-Object &#123;
+        $_.UserPrincipalName -eq '&lt;UserPrincipalName&gt;' -or
+        $_.PrimarySmtpAddress -eq '&lt;UserPrincipalName&gt;'
+    &#125; |
+    Format-List DisplayName,UserPrincipalName,PrimarySmtpAddress,ExchangeGuid,ExternalDirectoryObjectId</code></pre>
+
+    <div class="callout">
+      <strong>Important:</strong> Do not pipe this result to
+      <code>Remove-Mailbox</code>. Permanently deleting a soft-deleted mailbox
+      can cause irreversible data loss and can affect retention, hold, and
+      recovery requirements.
+    </div>
+
+    <h2>Step 6: Search for conflicting email addresses</h2>
+
+    <p>
+      Another recipient may already hold the requested primary or proxy SMTP
+      address. Search all Exchange Online recipients for the address.
+    </p>
+
+    <pre><code>Get-EXORecipient -ResultSize Unlimited `
+    -Properties EmailAddresses,RecipientType,RecipientTypeDetails |
+    Where-Object &#123;
+        $_.EmailAddresses -contains 'smtp:&lt;UserPrincipalName&gt;'
+    &#125; |
+    Format-Table DisplayName,PrimarySmtpAddress,RecipientType,RecipientTypeDetails -Auto</code></pre>
+
+    <p>
+      If another user, group, contact, mail user, or soft-deleted object holds
+      the address, verify which object should own it before making any change.
+      Do not remove an address merely to force mailbox provisioning.
+    </p>
+
+    <h2>Step 7: Check Microsoft 365 Service Health</h2>
+
+    <p>
+      Review Microsoft 365 Service Health for an Exchange Online advisory or
+      incident that affects mailbox provisioning, directory synchronization,
+      licensing, or recipient management.
+    </p>
+
+    <p>
+      Microsoft also provides the
+      <strong>EXO Recipient Object Failures</strong> diagnostic in the
+      Microsoft 365 admin center. Run that diagnostic against the affected user
+      before attempting destructive remediation.
+    </p>
+
+    <h2>Cloud-only remediation</h2>
+
+    <p>
+      For a cloud-only user, use the following controlled sequence:
+    </p>
+
+    <ol>
+      <li>
+        Confirm that the account is enabled and has the correct usage location.
+      </li>
+      <li>
+        Confirm that an applicable Exchange Online service plan is assigned and
+        enabled.
+      </li>
+      <li>
+        Resolve any license-assignment error shown by Microsoft Graph.
+      </li>
+      <li>
+        Search for conflicting recipients and proxy addresses.
+      </li>
+      <li>
+        Run the EXO Recipient Object Failures diagnostic.
+      </li>
+      <li>
+        Allow up to 24 hours after correcting the underlying problem.
+      </li>
+      <li>
+        Escalate to Microsoft Support if the mailbox is still not provisioned.
+      </li>
+    </ol>
+
+    <p>
+      Do not repeatedly remove and reassign the license without recording the
+      original license and service-plan state. License changes can affect other
+      Microsoft 365 workloads included in the same product license.
+    </p>
+
+    <h2>Hybrid remediation</h2>
+
+    <p>
+      For a directory-synchronized user, manage the recipient from the
+      appropriate source of authority. In a traditional Exchange hybrid
+      deployment, inspect the object from the on-premises Exchange Management
+      Shell.
+    </p>
+
+    <pre><code>Get-Recipient -Identity &lt;UserPrincipalName&gt; |
+    Format-List Name,RecipientType,RecipientTypeDetails,PrimarySmtpAddress,EmailAddresses</code></pre>
+
+    <pre><code>Get-RemoteMailbox -Identity &lt;UserPrincipalName&gt; |
+    Format-List Name,Alias,PrimarySmtpAddress,RemoteRoutingAddress,RecipientTypeDetails,ExchangeGuid,ArchiveGuid</code></pre>
+
+    <p>
+      If the user should have a cloud mailbox but
+      <code>Get-RemoteMailbox</code> returns no object, verify that the user is
+      not already another Exchange recipient type. Only after confirming the
+      intended design should an authorized Exchange administrator consider
+      enabling the remote mailbox.
+    </p>
+
+    <p>Preview the proposed change first:</p>
+
+    <pre><code>Enable-RemoteMailbox -Identity &lt;UserPrincipalName&gt; `
+    -RemoteRoutingAddress &lt;Alias&gt;@&lt;TenantName&gt;.mail.onmicrosoft.com `
+    -WhatIf</code></pre>
+
+    <p>
+      If the preview is correct and the change is approved, remove
+      <code>-WhatIf</code> and run the command from the on-premises Exchange
+      Management Shell:
+    </p>
+
+    <pre><code>Enable-RemoteMailbox -Identity &lt;UserPrincipalName&gt; `
+    -RemoteRoutingAddress &lt;Alias&gt;@&lt;TenantName&gt;.mail.onmicrosoft.com</code></pre>
+
+    <p>
+      Run a delta synchronization from the Microsoft Entra Connect server after
+      the approved on-premises change:
+    </p>
+
+    <pre><code>Start-ADSyncSyncCycle -PolicyType Delta</code></pre>
+
+    <div class="callout">
+      <strong>Hybrid caution:</strong> Do not manually edit
+      <code>msExchMailboxGuid</code>, <code>msExchRemoteRecipientType</code>,
+      <code>targetAddress</code>, or related Exchange attributes in Active
+      Directory unless a Microsoft-supported procedure specifically requires
+      it. Use Exchange management tools so that the complete recipient state
+      remains consistent.
+    </div>
+
+    <h2>Post-remediation validation</h2>
+
+    <p>
+      After correcting licensing, recipient, or synchronization problems,
+      validate the object from Microsoft Graph and Exchange Online.
+    </p>
+
+    <pre><code>Get-MgUser -UserId &lt;UserPrincipalName&gt; `
+    -Property DisplayName,UserPrincipalName,AccountEnabled,OnPremisesSyncEnabled |
+    Format-List DisplayName,UserPrincipalName,AccountEnabled,OnPremisesSyncEnabled</code></pre>
+
+    <pre><code>(Get-MgUserLicenseDetail -UserId &lt;UserPrincipalName&gt; `
+    -Property SkuPartNumber,ServicePlans).ServicePlans |
+    Where-Object &#123;$_.ServicePlanName -like 'EXCHANGE*'&#125; |
+    Format-Table ServicePlanName,ProvisioningStatus -Auto</code></pre>
+
+    <pre><code>Get-EXORecipient -Identity &lt;UserPrincipalName&gt; `
+    -Properties RecipientType,RecipientTypeDetails,PrimarySmtpAddress |
+    Format-List DisplayName,RecipientType,RecipientTypeDetails,PrimarySmtpAddress</code></pre>
+
+    <pre><code>Get-EXOMailbox -Identity &lt;UserPrincipalName&gt; `
+    -Properties DisplayName,PrimarySmtpAddress,RecipientTypeDetails,ExchangeGuid |
+    Format-List DisplayName,PrimarySmtpAddress,RecipientTypeDetails,ExchangeGuid</code></pre>
+
+    <p>Complete the functional checks:</p>
+
+    <ul>
+      <li>Sign in to Outlook on the web with the affected account.</li>
+      <li>Send a test message to an internal recipient.</li>
+      <li>Send a test message from an internal recipient to the new mailbox.</li>
+      <li>
+        If permitted by organizational policy, test external inbound and
+        outbound mail flow.
+      </li>
+      <li>
+        Verify the mailbox appears correctly in the Exchange admin center.
+      </li>
+      <li>
+        Confirm the primary SMTP address and required proxy addresses.
+      </li>
+    </ul>
+
+    <h2>When to escalate to Microsoft Support</h2>
+
+    <p>
+      Microsoft advises escalating the case if the mailbox remains unprovisioned
+      after the underlying license and validation errors are resolved and the
+      issue persists beyond 24 hours.
+    </p>
+
+    <p>Collect the following evidence before opening the case:</p>
+
+    <ul>
+      <li>Affected user principal name and Microsoft Entra object ID</li>
+      <li>Whether the object is cloud-only or synchronized</li>
+      <li>License SKU and Exchange service-plan provisioning status</li>
+      <li>Exchange Online recipient type and recipient type details</li>
+      <li>Active and soft-deleted mailbox search results</li>
+      <li>Conflicting proxy-address search results</li>
+      <li>Microsoft Entra Connect synchronization status, if applicable</li>
+      <li>Time the user was created and the Exchange license was assigned</li>
+      <li>Results from the EXO Recipient Object Failures diagnostic</li>
+      <li>Relevant Microsoft 365 Service Health incident or advisory ID</li>
     </ul>
 
     <h2>Validation checklist</h2>
+
     <ul>
-      <li>Admin role verification (Exchange Administrator / Global Administrator)</li>
-      <li>Tenant Exchange Online version health (Service Health “Healthy”)</li>
-      <li>Network connectivity to <code>outlook.office365.com</code> on port 443</li>
-      <li>Absence of soft‑deleted mailbox artifacts for the user</li>
-      <li>Successful execution of <code>Get-EXOMailboxProvisioningRequest</code> returning “Completed”</li>
-      <li>Hybrid environment: DirSync status and HCW health checks passed</li>
-      <li>Exchange Online PowerShell module up‑to‑date</li>
-      <li>Mail flow verification (internal &amp; external test messages)</li>
+      <li>The Microsoft Entra ID user exists and is enabled</li>
+      <li>The account has the correct usage location</li>
+      <li>An eligible Exchange Online license is assigned</li>
+      <li>The Exchange Online service plan is enabled</li>
+      <li>No license-assignment error is reported</li>
+      <li>No conflicting recipient owns the required SMTP address</li>
+      <li>No unexpected soft-deleted mailbox is associated with the identity</li>
+      <li>The cloud or hybrid provisioning path is confirmed</li>
+      <li>The expected Exchange Online mailbox is returned</li>
+      <li>Outlook on the web sign-in is successful</li>
+      <li>Internal and external mail-flow tests are successful</li>
     </ul>
 
-    <h2>Official reference</h2>
+    <h2>Official references</h2>
+
     <ul>
-      <li><a href="https://learn.microsoft.com/en-us/exchange/troubleshoot/mailbox-provisioning">Microsoft Learn: Troubleshoot mailbox provisioning</a></li>
-      <li><a href="https://learn.microsoft.com/en-us/microsoft-365/enterprise/m365-service-health?view=o365-worldwide">Microsoft Learn: Service health in Microsoft 365</a></li>
-      <li><a href="https://learn.microsoft.com/en-us/powershell/module/exchange/get-exomailboxprovisioningrequest?view=exchange-ps">Microsoft Learn: Get‑EXOMailboxProvisioningRequest PowerShell cmdlet</a></li>
+      <li>
+        <a href="https://learn.microsoft.com/en-us/troubleshoot/exchange/user-and-shared-mailboxes/delays-provision-mailbox-sync-changes">
+          Microsoft Learn: Delays in provisioning a user or mailbox
+        </a>
+      </li>
+      <li>
+        <a href="https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/get-exomailbox?view=exchange-ps">
+          Microsoft Learn: Get-EXOMailbox
+        </a>
+      </li>
+      <li>
+        <a href="https://learn.microsoft.com/en-us/exchange/recipients-in-exchange-online/manage-user-mailboxes/use-powershell-to-display-mailbox-information">
+          Microsoft Learn: Display Exchange Online mailbox information with
+          PowerShell
+        </a>
+      </li>
+      <li>
+        <a href="https://learn.microsoft.com/en-us/powershell/exchange/exchange-online-powershell-v2?view=exchange-ps">
+          Microsoft Learn: Exchange Online PowerShell V3 module
+        </a>
+      </li>
+      <li>
+        <a href="https://learn.microsoft.com/en-us/graph/api/resources/licenseassignmentstate?view=graph-rest-1.0">
+          Microsoft Learn: License assignment state
+        </a>
+      </li>
+      <li>
+        <a href="https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/enable-remotemailbox?view=exchange-ps">
+          Microsoft Learn: Enable-RemoteMailbox
+        </a>
+      </li>
+      <li>
+        <a href="https://learn.microsoft.com/en-us/microsoft-365/enterprise/view-account-license-and-service-details-with-microsoft-365-powershell?view=o365-worldwide">
+          Microsoft Learn: View Microsoft 365 license and service details with
+          PowerShell
+        </a>
+      </li>
+      <li>
+        <a href="https://learn.microsoft.com/en-us/microsoft-365/enterprise/view-service-health?view=o365-worldwide">
+          Microsoft Learn: Check Microsoft 365 Service Health
+        </a>
+      </li>
     </ul>
   </article>
 </Base>
